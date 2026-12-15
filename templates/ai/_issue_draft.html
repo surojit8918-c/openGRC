@@ -1,0 +1,9 @@
+{% if ai_error %}
+  <div class="alert alert-warning">AI is unavailable right now: {{ ai_error }}. You can continue without it.</div>
+{% else %}
+  {% for d in drafts %}
+    {% include "_partials/ai_draft_card.html" with draft_id=d.id title="Issue write-up" draft_text=d.text accept_url=d.accept_url reject_url=d.reject_url rows=8 %}
+  {% empty %}
+    <div class="alert alert-secondary">AI had no suggestions this time.</div>
+  {% endfor %}
+{% endif %}

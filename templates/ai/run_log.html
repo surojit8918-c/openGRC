@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}AI run log{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">AI run log</h1>
+<table class="table table-sm bg-white">
+  <thead><tr><th>When</th><th>Feature</th><th>User</th><th>Result</th><th>Decision</th></tr></thead>
+  <tbody>{% for r in page_obj %}
+    <tr>
+      <td>{{ r.timestamp|date:"d M Y H:i" }}</td>
+      <td>{{ r.feature }}</td>
+      <td>{{ r.user_email }}</td>
+      <td>{% if r.ok %}<span class="badge text-bg-success">OK</span>{% else %}<span class="badge text-bg-danger">Failed</span> <span class="small text-muted">{{ r.error }}</span>{% endif %}</td>
+      <td>{{ r.decision|default:"-" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted">No AI runs yet.</td></tr>{% endfor %}</tbody>
+</table>
+{% include "_partials/pagination.html" %}
+{% endblock %}

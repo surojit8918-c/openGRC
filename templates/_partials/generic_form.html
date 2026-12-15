@@ -1,0 +1,12 @@
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h4 mb-3">{{ title }}</h1>
+    <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+      {% for field in form %}{% include "_partials/form_field.html" %}{% endfor %}
+      <button class="btn btn-primary">{{ submit|default:"Save changes" }}</button>
+      {% if back_url %}<a class="btn btn-link" href="{{ back_url }}">Cancel</a>{% endif %}
+    </form>
+  </div>
+</div>

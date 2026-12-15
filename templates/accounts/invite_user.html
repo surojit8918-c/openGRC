@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Invite user{% endblock %}
+{% block content %}
+{% if invite_link %}
+  <div class="alert alert-success">
+    Invitation created. Share this link with the user:
+    <div class="input-group mt-2">
+      <input class="form-control" id="invite-link" value="{{ invite_link }}" readonly>
+      <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('invite-link').value)">Copy</button>
+    </div>
+  </div>
+{% endif %}
+{% url 'users_list' as back %}
+{% include "_partials/generic_form.html" with title="Invite user" submit="Create invitation" back_url=back %}
+{% endblock %}

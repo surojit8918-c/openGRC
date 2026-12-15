@@ -1,0 +1,13 @@
+{% if ai_error %}
+  <div class="alert alert-warning">Similar issue search is unavailable right now. You can continue without it.</div>
+{% else %}
+  <div class="card mb-3"><div class="card-header">Similar past issues</div>
+  <ul class="list-group list-group-flush">
+    {% for m in matches %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span><a href="{% url 'issue_detail' m.id %}">{{ m.title }}</a> <span class="text-muted small">{{ m.project }}</span></span>
+      <span class="badge text-bg-secondary">{{ m.score }}</span>
+    </li>
+    {% empty %}<li class="list-group-item text-muted">No similar issues found.</li>{% endfor %}
+  </ul></div>
+{% endif %}

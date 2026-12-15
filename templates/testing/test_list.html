@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Control tests{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Control tests: {{ project.name }}</h1>
+<table class="table table-hover bg-white">
+  <thead><tr><th>{% firstof labels.control "Control" %}</th><th>Round</th><th>Frequency</th><th>Status</th><th>Conclusion</th></tr></thead>
+  <tbody>
+  {% for t in tests %}
+    <tr>
+      <td><a href="{% url 'test_detail' t.id %}">{{ t.control.title }}</a></td>
+      <td>{{ t.round }}</td><td>{{ t.frequency }}</td>
+      <td><span class="badge text-bg-secondary">{{ t.status }}</span></td>
+      <td>{{ t.conclusion|default:"-" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted">No tests yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

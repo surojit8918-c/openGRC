@@ -1,0 +1,7 @@
+{% if ai_error %}
+  <div class="alert alert-warning">AI is unavailable right now: {{ ai_error }}. You can continue without it.</div>
+{% else %}
+  {% if numbers_verified %}<div class="small text-success mb-1">All numbers and references checked by code.</div>
+  {% else %}<div class="small text-danger mb-1">Some numbers could not be verified. Check them before accepting.</div>{% endif %}
+  {% include "_partials/ai_draft_card.html" with draft_id=draft.id title="Report summary" draft_text=draft.text accept_url=draft.accept_url reject_url=draft.reject_url rows=10 %}
+{% endif %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% firstof labels.issues "Issues" %}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4">{% firstof labels.issues "Issues" %}: {{ project.name }}</h1>
+  {% if can_write %}<a class="btn btn-primary" href="{% url 'issue_create' project.id %}">New {% firstof labels.issue "issue" %}</a>{% endif %}
+</div>
+<table class="table table-hover bg-white">
+  <thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Open actions</th></tr></thead>
+  <tbody>
+  {% for i in issues %}
+    <tr>
+      <td><a href="{% url 'issue_detail' i.id %}">{{ i.title }}</a></td>
+      <td>{{ i.severity }}</td>
+      <td><span class="badge text-bg-secondary">{{ i.status }}</span></td>
+      <td>{{ i.open_actions }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">No issues yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}All issues{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">All {% firstof labels.issues "issues" %}</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select name="severity" class="form-select">
+    <option value="">Any severity</option>{% for s in severities %}<option value="{{ s }}" {% if s == sel_severity %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select name="status" class="form-select">
+    <option value="">Any status</option>{% for s in statuses %}<option value="{{ s }}" {% if s == sel_status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<table class="table table-hover bg-white">
+  <thead><tr><th>Title</th><th>Project</th><th>Severity</th><th>Status</th></tr></thead>
+  <tbody>{% for i in page_obj %}
+    <tr><td><a href="{% url 'issue_detail' i.id %}">{{ i.title }}</a></td><td>{{ i.project }}</td><td>{{ i.severity }}</td><td>{{ i.status }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">No issues found.</td></tr>{% endfor %}</tbody>
+</table>
+{% include "_partials/pagination.html" %}
+{% endblock %}

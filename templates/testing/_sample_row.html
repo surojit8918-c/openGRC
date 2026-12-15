@@ -1,0 +1,17 @@
+<tr id="sample-{{ sample.id }}">
+  <td>{{ sample.reference }}</td>
+  <td>
+    {% if can_write %}
+    <select name="result" class="form-select form-select-sm" hx-post="{% url 'sample_result' sample.id %}"
+            hx-target="#sample-{{ sample.id }}" hx-swap="outerHTML" hx-include="closest tr">
+      <option value="" {% if not sample.result %}selected{% endif %}>Not tested</option>
+      <option value="pass" {% if sample.result == "pass" %}selected{% endif %}>Pass</option>
+      <option value="exception" {% if sample.result == "exception" %}selected{% endif %}>Exception</option>
+      <option value="na" {% if sample.result == "na" %}selected{% endif %}>Not applicable</option>
+    </select>
+    {% else %}{{ sample.result|default:"-" }}{% endif %}
+  </td>
+  <td>{% if can_write %}<input name="note" class="form-control form-control-sm" value="{{ sample.note }}"
+        hx-post="{% url 'sample_result' sample.id %}" hx-trigger="change" hx-include="closest tr" hx-target="#sample-{{ sample.id }}" hx-swap="outerHTML">
+      {% else %}{{ sample.note }}{% endif %}</td>
+</tr>

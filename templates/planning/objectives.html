@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% firstof labels.objectives "Objectives" %}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% firstof labels.objectives "Objectives" %}: {{ project.name }}</h1>
+
+{% for o in objectives %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <h2 class="h6">{{ o.title }}</h2>
+      {% if can_write %}
+      <button class="btn btn-sm btn-outline-info"
+              hx-post="{% url 'ai_draft_risks' o.id %}" hx-target="#ai-area-{{ o.id }}" hx-indicator="this">
+        Draft risks with AI
+      </button>
+      {% endif %}
+    </div>
+    <p class="small text-muted mb-2">{{ o.description }}</p>
+    <ul class="small">{% for r in o.risks %}<li>{{ r.title }}</li>{% endfor %}</ul>
+    <div id="ai-area-{{ o.id }}"></div>
+  </div>
+</div>
+{% empty %}
+<p class="text-muted">No objectives yet.</p>
+{% endfor %}
+
+{% if can_write %}
+<div class="card"><div class="card-header">Add {% firstof labels.objective "objective" %}</div>
+<div class="card-body">
+  <form method="post">{% csrf_token %}
+    {% for field in form %}{% include "_partials/form_field.html" %}{% endfor %}
+    <button class="btn btn-primary">Add</button>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

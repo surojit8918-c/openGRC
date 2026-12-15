@@ -1,0 +1,24 @@
+<div class="card" id="signoff-panel">
+  <div class="card-header">Sign-off</div>
+  <div class="card-body">
+    <ol class="list-group list-group-numbered mb-3">
+      <li class="list-group-item">Preparer sign-off:
+        {% if test.preparer_signed_by %}<span class="badge text-bg-success">Signed by {{ test.preparer_signed_by }}</span>{% else %}<span class="badge text-bg-secondary">Waiting</span>{% endif %}</li>
+      <li class="list-group-item">Reviewer notes:
+        {% for n in test.review_notes %}<div class="small ai-plain border-start ps-2 my-1">{{ n.text }} <span class="text-muted">({{ n.author }}{% if n.addressed %}, addressed{% endif %})</span></div>{% empty %}<span class="text-muted">None</span>{% endfor %}</li>
+      <li class="list-group-item">Final reviewer sign-off:
+        {% if test.reviewer_signed_by %}<span class="badge text-bg-success">Signed by {{ test.reviewer_signed_by }}</span>{% else %}<span class="badge text-bg-secondary">Waiting</span>{% endif %}</li>
+    </ol>
+    <div class="d-flex flex-wrap gap-2">
+      {% if can_preparer_sign %}
+        <form method="post" action="{% url 'signoff_preparer' test.id %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Sign off as preparer</button></form>
+      {% endif %}
+      {% if can_review %}
+        <form method="post" action="{% url 'review_note' test.id %}" class="d-flex gap-2">{% csrf_token %}
+          <input name="text" placeholder="Review note" required><button class="btn btn-outline-secondary btn-sm">Add note</button></form>
+        <form method="post" action="{% url 'signoff_reviewer' test.id %}">{% csrf_token %}<button class="btn btn-success btn-sm">Final sign-off</button></form>
+      {% endif %}
+    </div>
+    {% if signoff_error %}<div class="text-danger small mt-2">{{ signoff_error }}</div>{% endif %}
+  </div>
+</div>

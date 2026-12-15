@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Import Excel{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Import risks and controls</h1>
+<div class="alert alert-info">If any row is invalid, nothing is imported. Fix the errors and upload again.</div>
+{% if import_errors %}
+<div class="alert alert-danger">
+  <strong>Import failed. No rows were saved.</strong>
+  <table class="table table-sm mt-2 mb-0">
+    <thead><tr><th>Row</th><th>Problem</th></tr></thead>
+    <tbody>{% for e in import_errors %}<tr><td>{{ e.row }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="mb-3"><input type="file" name="file" accept=".xlsx" required></div>
+  <button class="btn btn-primary">Import</button>
+  <a class="btn btn-link" href="{% url 'risk_control_matrix' project.id %}">Cancel</a>
+</form>
+{% endblock %}

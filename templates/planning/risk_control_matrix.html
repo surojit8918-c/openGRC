@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Risk control matrix{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4">Risk control matrix: {{ project.name }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'rcm_export' project.id %}">Export Excel</a>
+    {% if can_write %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'rcm_import' project.id %}">Import Excel</a>
+      <a class="btn btn-sm btn-primary" href="{% url 'risk_create' project.id %}">Add {% firstof labels.risk "risk" %}</a>
+      <a class="btn btn-sm btn-primary" href="{% url 'control_create' project.id %}">Add {% firstof labels.control "control" %}</a>
+    {% endif %}
+  </div>
+</div>
+<div class="table-responsive">
+<table class="table table-bordered bg-white">
+  <thead><tr>
+    <th>{% firstof labels.risk "Risk" %}</th><th>Rating</th><th>{% firstof labels.controls "Controls" %}</th>
+  </tr></thead>
+  <tbody>
+  {% for r in risks %}
+    <tr class="rating-{{ r.rating_key }}">
+      <td>{{ r.title }}{% if not r.controls %} <span class="badge text-bg-danger">Uncovered</span>{% endif %}</td>
+      <td>{{ r.rating }}</td>
+      <td>{% for c in r.controls %}<span class="badge text-bg-light border">{{ c.title }}</span> {% empty %}<span class="text-muted">None</span>{% endfor %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="3" class="text-muted text-center">No risks yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if unlinked_controls %}
+<div class="alert alert-warning">
+  Controls not linked to any risk:
+  {% for c in unlinked_controls %}<strong>{{ c.title }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

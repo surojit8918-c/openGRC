@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ project.name }}</h1>
+    <span class="badge text-bg-secondary">{{ project.status }}</span>
+    <span class="text-muted ms-2">{{ project.project_type }}</span>
+  </div>
+  {% if can_manage %}
+  <div class="d-flex gap-2">
+    {% for t in next_statuses %}
+      <form method="post" action="{% url 'project_status' project.id %}">{% csrf_token %}
+        <input type="hidden" name="status" value="{{ t.value }}">
+        <button class="btn btn-sm btn-outline-primary">{{ t.label }}</button>
+      </form>
+    {% endfor %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'project_edit' project.id %}">Edit</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'project_archive' project.id %}">Archive</a>
+  </div>
+  {% endif %}
+</div>
+
+<p>{{ project.description }}</p>
+
+{% if project.custom_fields %}
+<dl class="row small">
+  {% for f in project.custom_fields %}<dt class="col-sm-3">{{ f.label }}</dt><dd class="col-sm-9">{{ f.value }}</dd>{% endfor %}
+</dl>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'objectives' project.id %}"><div class="card-body">{% firstof labels.objectives "Objectives" %}</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'risk_control_matrix' project.id %}"><div class="card-body">Risk control matrix</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'test_list' project.id %}"><div class="card-body">Control tests</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'issue_list' project.id %}"><div class="card-body">{% firstof labels.issues "Issues" %}</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'project_team' project.id %}"><div class="card-body">Team</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'report_export' project.id %}"><div class="card-body">Report</div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'history' project.id %}"><div class="card-body">History</div></a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Archive project{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card border-danger"><div class="card-body">
+    <h1 class="h5">Archive {{ project.name }}?</h1>
+    <p>The project and its history stay available, but it will be hidden from active lists.</p>
+    <form method="post">{% csrf_token %}
+      <button class="btn btn-danger">Archive project</button>
+      <a class="btn btn-link" href="{% url 'project_detail' project.id %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{% firstof labels.control "Control" %}{% endblock %}
+{% block content %}
+{% url 'risk_control_matrix' project.id as back %}
+{% include "_partials/generic_form.html" with title=title|default:"Control" back_url=back %}
+{% endblock %}

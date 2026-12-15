@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Dashboard</h1>
+<div class="row g-3">
+
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Risk ratings</div>
+    <ul class="list-group list-group-flush">
+      {% for r in dash.risk_ratings %}<li class="list-group-item d-flex justify-content-between">{{ r.label }}<span class="badge text-bg-secondary">{{ r.count }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No risks yet.</li>{% endfor %}
+    </ul></div></div>
+
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Uncovered {{ labels.risks|default:"risks" }}</div>
+    <ul class="list-group list-group-flush">
+      {% for r in dash.uncovered_risks %}<li class="list-group-item">{{ r.title }}</li>
+      {% empty %}<li class="list-group-item text-muted">Every risk has a control.</li>{% endfor %}
+    </ul></div></div>
+
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Controls not linked to a risk</div>
+    <ul class="list-group list-group-flush">
+      {% for c in dash.unlinked_controls %}<li class="list-group-item">{{ c.title }}</li>
+      {% empty %}<li class="list-group-item text-muted">None.</li>{% endfor %}
+    </ul></div></div>
+
+  <div class="col-md-6"><div class="card h-100"><div class="card-header">Control tests by status and round</div>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Round</th><th>Status</th><th class="text-end">Count</th></tr></thead>
+      <tbody>{% for t in dash.tests_by_status %}<tr><td>{{ t.round }}</td><td>{{ t.status }}</td><td class="text-end">{{ t.count }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">No tests yet.</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+
+  <div class="col-md-6"><div class="card h-100"><div class="card-header">Issues by severity and status</div>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Severity</th><th>Status</th><th class="text-end">Count</th></tr></thead>
+      <tbody>{% for i in dash.issues %}<tr><td>{{ i.severity }}</td><td>{{ i.status }}</td><td class="text-end">{{ i.count }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">No issues yet.</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+
+  <div class="col-12"><div class="card"><div class="card-header text-danger">Overdue actions</div>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Action</th><th>Owner</th><th>Due</th></tr></thead>
+      <tbody>{% for a in dash.overdue_actions %}<tr><td><a href="{% url 'action_detail' a.id %}">{{ a.title }}</a></td><td>{{ a.owner }}</td><td>{{ a.due_date }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted">Nothing overdue.</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+</div>
+{% endblock %}

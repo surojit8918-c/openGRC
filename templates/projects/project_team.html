@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Team - {{ project.name }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Team: {{ project.name }}</h1>
+<table class="table bg-white">
+  <thead><tr><th>Member</th><th>Role</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr><td>{{ m.email }}</td><td>{{ m.role }}</td>
+    <td class="text-end">{% if can_manage %}
+      <form method="post" action="{% url 'project_team_remove' project.id m.id %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form>
+    {% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3" class="text-muted text-center">No members yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if can_manage %}
+<form method="post" class="row g-2 align-items-end">
+  {% csrf_token %}
+  {% for field in form %}<div class="col-md-4">{% include "_partials/form_field.html" %}</div>{% endfor %}
+  <div class="col-md-2 mb-3"><button class="btn btn-primary">Add member</button></div>
+</form>
+{% endif %}
+{% endblock %}

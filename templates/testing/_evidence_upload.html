@@ -1,0 +1,5 @@
+<form hx-post="{% url 'evidence_upload' test.id %}" hx-encoding="multipart/form-data"
+      hx-target="#evidence-list" hx-swap="beforeend" class="d-flex gap-2">
+  <input type="file" name="file" accept=".pdf,.txt,.csv,.docx,.xlsx" required>
+  <button class="btn btn-sm btn-outline-primary">Upload</button>
+</form>

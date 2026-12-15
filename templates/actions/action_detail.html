@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ action.title }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">{{ action.title }}</h1>
+<p><span class="badge text-bg-secondary">{{ action.status }}</span> Due {{ action.due_date }}
+  {% if action.is_overdue %}<span class="badge text-bg-danger">Overdue</span>{% endif %}</p>
+<div class="card mb-3"><div class="card-body ai-plain">{{ action.description }}</div></div>
+
+{% if action.response %}
+<div class="card mb-3"><div class="card-header">Owner response</div>
+  <div class="card-body ai-plain">{{ action.response }}</div>
+  <ul class="list-group list-group-flush">{% for e in action.evidence %}<li class="list-group-item">{{ e.filename }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if can_respond %}
+<div class="card mb-3"><div class="card-header">Submit your response</div><div class="card-body">
+  <form method="post" action="{% url 'action_submit' action.id %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="mb-3"><label class="form-label">Completion note</label><textarea name="response" rows="4" required></textarea></div>
+    <div class="mb-3"><label class="form-label">Evidence</label><input type="file" name="evidence" multiple></div>
+    <button class="btn btn-primary">Submit action</button>
+  </form>
+</div></div>
+{% endif %}
+
+{% if can_review %}
+<div class="card mb-3"><div class="card-header d-flex justify-content-between">
+  <span>Review</span>
+  <button class="btn btn-sm btn-outline-info" hx-post="{% url 'ai_check_action' action.id %}" hx-target="#ai-action">Check fix with AI</button>
+</div><div class="card-body">
+  <div id="ai-action" class="mb-3"></div>
+  <form method="post" action="{% url 'action_review' action.id %}">{% csrf_token %}
+    <div class="mb-3"><label class="form-label">Comment (required to reject)</label><textarea name="comment" rows="3"></textarea></div>
+    <button name="decision" value="close" class="btn btn-success">Close action</button>
+    <button name="decision" value="reject" class="btn btn-outline-danger">Reject</button>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

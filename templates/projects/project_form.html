@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Project{% endblock %}
+{% block content %}
+{% url 'project_list' as back %}
+{% include "_partials/generic_form.html" with title=title|default:"Project" back_url=back %}
+{% endblock %}

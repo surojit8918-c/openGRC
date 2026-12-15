@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">History{% if project %}: {{ project.name }}{% endif %}</h1>
+<table class="table table-sm bg-white">
+  <thead><tr><th>When</th><th>Who</th><th>Record</th><th>Change</th></tr></thead>
+  <tbody>{% for e in page_obj %}
+    <tr>
+      <td>{{ e.timestamp|date:"d M Y H:i" }}</td>
+      <td>{{ e.user_email }}</td>
+      <td>{{ e.record_type }} {{ e.record_label }}</td>
+      <td class="ai-plain small">{{ e.summary }}{% if e.old_value or e.new_value %}
+{{ e.old_value }} → {{ e.new_value }}{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">No history yet.</td></tr>{% endfor %}</tbody>
+</table>
+{% include "_partials/pagination.html" %}
+{% endblock %}

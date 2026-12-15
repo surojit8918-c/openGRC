@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Project types{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4">Project types</h1>
+  <a class="btn btn-primary" href="{% url 'project_type_create' %}">New project type</a>
+</div>
+<div class="row g-3">
+  {% for t in project_types %}
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{{ t.name }}</h2>
+      <dl class="row small mb-2">
+        <dt class="col-4">Labels</dt><dd class="col-8">{{ t.label_summary }}</dd>
+        <dt class="col-4">Rating scale</dt><dd class="col-8">{{ t.rating_scale }}</dd>
+        <dt class="col-4">Testing rounds</dt><dd class="col-8">{{ t.rounds }}</dd>
+        <dt class="col-4">Custom fields</dt><dd class="col-8">{{ t.custom_fields }}</dd>
+      </dl>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'project_type_edit' t.id %}">Edit</a>
+    </div></div>
+  </div>
+  {% empty %}
+  <p class="text-muted">No project types yet. Create one to set labels, rating scales and testing rounds.</p>
+  {% endfor %}
+</div>
+{% endblock %}

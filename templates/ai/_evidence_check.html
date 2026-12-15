@@ -1,0 +1,23 @@
+{% if ai_error %}
+  <div class="alert alert-warning">AI is unavailable right now: {{ ai_error }}. You can continue without it.</div>
+{% else %}
+  <div class="card border-info"><div class="card-header bg-info-subtle"><span class="badge text-bg-info me-2">AI draft</span>Evidence check. Review each finding yourself.</div>
+  <ul class="list-group list-group-flush">
+    {% for f in findings %}
+    <li class="list-group-item">
+      <div><strong>{{ f.attribute }}</strong>
+        {% if f.status == "match" %}<span class="badge text-bg-success">Match</span>
+        {% elif f.status == "exception" %}<span class="badge text-bg-danger">Exception</span>
+        {% else %}<span class="badge text-bg-secondary">{{ f.status }}</span>{% endif %}
+        <span class="text-muted small">Sample {{ f.sample }}</span></div>
+      {% if f.quote %}<blockquote class="blockquote small ai-plain border-start ps-2 mb-1">{{ f.quote }}
+        {% if f.quote_verified %}<span class="badge text-bg-light border">Quote found in evidence</span>{% else %}<span class="badge text-bg-warning">Quote not verified</span>{% endif %}</blockquote>{% endif %}
+      <div class="small ai-plain">{{ f.reason }}</div>
+      <div class="mt-1 d-flex gap-2">
+        <button class="btn btn-success btn-sm" hx-post="{{ f.accept_url }}" hx-target="closest li" hx-swap="outerHTML">Accept</button>
+        <button class="btn btn-outline-danger btn-sm" hx-post="{{ f.reject_url }}" hx-target="closest li" hx-swap="outerHTML">Reject</button>
+      </div>
+    </li>
+    {% empty %}<li class="list-group-item text-muted">No findings.</li>{% endfor %}
+  </ul></div>
+{% endif %}
