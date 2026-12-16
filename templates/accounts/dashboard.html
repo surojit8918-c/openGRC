@@ -1,0 +1,20 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | openGRC</title>
+</head>
+<body>
+    <h1>Welcome to openGRC!</h1>
+
+    <p>Hello, {{ request.user.username }}</p>
+
+    <p>You are successfully logged in.</p>
+
+    <form method="POST" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
