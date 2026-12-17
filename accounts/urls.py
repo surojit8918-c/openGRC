@@ -23,4 +23,9 @@ urlpatterns = [
         views.dashboard,
         name="dashboard"
     ),
+    path(
+    "organization/<int:organization_id>/",
+    views.organization_dashboard,
+    name="organization_dashboard"
+),
 ]
