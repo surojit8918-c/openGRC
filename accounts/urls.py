@@ -2,17 +2,18 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
-
+from .forms import EmailLoginForm
 app_name = "accounts"
 
 urlpatterns = [
     path(
-        "login/",
-        auth_views.LoginView.as_view(
-            template_name="accounts/login.html"
-        ),
-        name="login"
+    "login/",
+    auth_views.LoginView.as_view(
+        template_name="accounts/login.html",
+        authentication_form=EmailLoginForm
     ),
+    name="login"
+),
     path(
         "logout/",
         auth_views.LogoutView.as_view(),
@@ -24,7 +25,7 @@ urlpatterns = [
         name="dashboard"
     ),
     path(
-    "organization/<int:organization_id>/",
+    "organization/<uuid:organization_id>/",
     views.organization_dashboard,
     name="organization_dashboard"
 ),

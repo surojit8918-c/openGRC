@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +13,12 @@
         {% csrf_token %}
 
         {{ form.as_p }}
+
+        {% if form.non_field_errors %}
+            <div>
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
 
         <button type="submit">Login</button>
     </form>
