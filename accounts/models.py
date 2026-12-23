@@ -7,7 +7,7 @@ from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 
 class UserManager(BaseUserManager):
-
+    use_in_migrations = True
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("Email address is required")
@@ -137,3 +137,61 @@ class Membership(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.organization.name} - {self.role}"
+
+
+class Invitation(models.Model):
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="invitations"
+    )
+
+    email = models.EmailField()
+
+    role = models.CharField(
+        max_length=30,
+        choices=Membership.Role.choices
+    )
+
+    token_hash = models.CharField(
+        max_length=64,
+        unique=True
+    )
+
+    invited_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="sent_invitations"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "email"],
+                condition=models.Q(
+                    accepted_at__isnull=True,
+                    revoked_at__isnull=True
+                ),
+                name="unique_pending_org_invitation"
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.email} - {self.organization.name} - {self.role}"

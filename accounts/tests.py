@@ -1,7 +1,10 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.db import IntegrityError, transaction
-from accounts.models import User, Organization, Membership
+from django.core.exceptions import PermissionDenied, ValidationError
+
+from accounts.models import User, Organization, Membership, Invitation
+from accounts.services import create_invitation, hash_invitation_token
 
 
 class OrganizationPermissionTests(TestCase):
@@ -151,13 +154,183 @@ class UserEmailNormalizationTests(TestCase):
 
     def test_duplicate_email_with_different_case_is_rejected(self):
         User.objects.create_user(
-        email="admin@example.com",
-        password="testpass123"
-    )
+            email="admin@example.com",
+            password="testpass123"
+        )
 
-    with self.assertRaises(IntegrityError):
-        with transaction.atomic():
-            User.objects.create_user(
-                email="ADMIN@EXAMPLE.COM",
-                password="testpass123"
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                User.objects.create_user(
+                    email="ADMIN@EXAMPLE.COM",
+                    password="testpass123"
+                )
+
+
+class InvitationServiceTests(TestCase):
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="admin@example.com",
+            password="testpass123"
+        )
+
+        self.project_manager = User.objects.create_user(
+            email="manager@example.com",
+            password="testpass123"
+        )
+
+        self.organization = Organization.objects.create(
+            name="Invitation Test Organization"
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN
+        )
+
+        Membership.objects.create(
+            user=self.project_manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER
+        )
+
+    def test_admin_can_create_invitation(self):
+        invitation, raw_token = create_invitation(
+            self.organization,
+            self.admin,
+            "NEWUSER@example.com",
+            Membership.Role.AUDITOR
+        )
+
+        self.assertEqual(invitation.email, "newuser@example.com")
+        self.assertEqual(invitation.role, Membership.Role.AUDITOR)
+        self.assertEqual(
+            invitation.token_hash,
+            hash_invitation_token(raw_token)
+        )
+        self.assertNotEqual(invitation.token_hash, raw_token)
+
+    def test_project_manager_can_invite_auditor(self):
+        invitation, raw_token = create_invitation(
+            self.organization,
+            self.project_manager,
+            "auditor@example.com",
+            Membership.Role.AUDITOR
+        )
+
+        self.assertEqual(invitation.role, Membership.Role.AUDITOR)
+
+    def test_project_manager_cannot_invite_admin(self):
+        with self.assertRaises(PermissionDenied):
+            create_invitation(
+                self.organization,
+                self.project_manager,
+                "newadmin@example.com",
+                Membership.Role.ADMIN
+            )
+
+    def test_non_member_cannot_create_invitation(self):
+        outsider = User.objects.create_user(
+            email="outsider@example.com",
+            password="testpass123"
+        )
+
+        with self.assertRaises(PermissionDenied):
+            create_invitation(
+                self.organization,
+                outsider,
+                "newuser@example.com",
+                Membership.Role.VIEWER
+            )
+
+    def test_inactive_admin_cannot_create_invitation(self):
+        Membership.objects.filter(
+            user=self.admin,
+            organization=self.organization
+        ).update(status=Membership.Status.INACTIVE)
+
+        with self.assertRaises(PermissionDenied):
+            create_invitation(
+                self.organization,
+                self.admin,
+                "newuser@example.com",
+                Membership.Role.VIEWER
+            )
+
+    def test_invalid_role_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            create_invitation(
+                self.organization,
+                self.admin,
+                "newuser@example.com",
+                "INVALID_ROLE"
+            )
+
+    def test_new_invitation_revokes_previous_pending_invitation(self):
+        first_invitation, _ = create_invitation(
+            self.organization,
+            self.admin,
+            "newuser@example.com",
+            Membership.Role.AUDITOR
+        )
+
+        second_invitation, _ = create_invitation(
+            self.organization,
+            self.admin,
+            "NEWUSER@example.com",
+            Membership.Role.VIEWER
+        )
+
+        first_invitation.refresh_from_db()
+
+        self.assertIsNotNone(first_invitation.revoked_at)
+        self.assertIsNone(second_invitation.revoked_at)
+        self.assertEqual(
+            Invitation.objects.filter(
+                organization=self.organization,
+                email="newuser@example.com",
+                accepted_at__isnull=True,
+                revoked_at__isnull=True
+            ).count(),
+            1
+        )
+
+    def test_empty_email_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            create_invitation(
+                self.organization,
+                self.admin,
+                "",
+                Membership.Role.AUDITOR
+            )
+
+    def test_invalid_email_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            create_invitation(
+                self.organization,
+                self.admin,
+                "invalid-email",
+                Membership.Role.AUDITOR
+            )
+
+    def test_existing_active_member_cannot_be_invited(self):
+        existing_user = User.objects.create_user(
+            email="existing@example.com",
+            password="testpass123"
+        )
+
+        Membership.objects.create(
+            user=existing_user,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE
+        )
+
+        with self.assertRaises(ValidationError):
+            create_invitation(
+                self.organization,
+                self.admin,
+                "existing@example.com",
+                Membership.Role.AUDITOR
             )
