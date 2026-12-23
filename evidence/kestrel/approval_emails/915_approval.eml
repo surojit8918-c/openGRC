@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 915
+From: Employee 063 <emp063@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 13 Apr 2026 00:00:00 +0000
+Message-ID: <915_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 915 for Evergreen Supplies 177 for $5,333.00 against purcha=
+se order 915.
+Approval date: 2026-04-13.
+
+Regards,
+Employee 063
+EMP063

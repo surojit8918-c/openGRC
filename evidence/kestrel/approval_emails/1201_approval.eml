@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1201
+From: Employee 170 <emp170@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 29 Jun 2026 00:00:00 +0000
+Message-ID: <1201_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1201 for Fresh Valley Foods 231 for $2,060.00 against purch=
+ase order 1201.
+Approval date: 2026-06-29.
+
+Regards,
+Employee 170
+EMP170

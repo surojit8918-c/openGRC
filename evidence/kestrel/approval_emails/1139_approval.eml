@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1139
+From: Employee 127 <emp127@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Fri, 17 Apr 2026 00:00:00 +0000
+Message-ID: <1139_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1139 for Green Basket Supplies 12 for $870.00 against purch=
+ase order 1139.
+Approval date: 2026-04-17.
+
+Regards,
+Employee 127
+EMP127

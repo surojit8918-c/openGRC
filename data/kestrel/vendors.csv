@@ -1,0 +1,251 @@
+vendor_id,vendor_name,city,country,email
+1,Fresh Valley Foods 1,Pune,India,vendor1@example.com
+2,Green Basket Supplies 2,Mumbai,India,vendor2@example.com
+3,Sunrise Wholesale 3,Delhi,India,vendor3@example.com
+4,Blue Ocean Traders 4,Bengaluru,India,vendor4@example.com
+5,Golden Harvest Ltd 5,Hyderabad,India,vendor5@example.com
+6,Prime Distribution 6,Chennai,India,vendor6@example.com
+7,Evergreen Supplies 7,Nagpur,India,vendor7@example.com
+8,Silver Line Traders 8,Nashik,India,vendor8@example.com
+9,Metro Wholesale 9,Jaipur,India,vendor9@example.com
+10,United Food Services 10,Ahmedabad,India,vendor10@example.com
+11,Fresh Valley Foods 11,Pune,India,vendor11@example.com
+12,Green Basket Supplies 12,Mumbai,India,vendor12@example.com
+13,Sunrise Wholesale 13,Delhi,India,vendor13@example.com
+14,Blue Ocean Traders 14,Bengaluru,India,vendor14@example.com
+15,Golden Harvest Ltd 15,Hyderabad,India,vendor15@example.com
+16,Prime Distribution 16,Chennai,India,vendor16@example.com
+17,Evergreen Supplies 17,Nagpur,India,vendor17@example.com
+18,Silver Line Traders 18,Nashik,India,vendor18@example.com
+19,Metro Wholesale 19,Jaipur,India,vendor19@example.com
+20,United Food Services 20,Ahmedabad,India,vendor20@example.com
+21,Fresh Valley Foods 21,Pune,India,vendor21@example.com
+22,Green Basket Supplies 22,Mumbai,India,vendor22@example.com
+23,Sunrise Wholesale 23,Delhi,India,vendor23@example.com
+24,Blue Ocean Traders 24,Bengaluru,India,vendor24@example.com
+25,Golden Harvest Ltd 25,Hyderabad,India,vendor25@example.com
+26,Prime Distribution 26,Chennai,India,vendor26@example.com
+27,Evergreen Supplies 27,Nagpur,India,vendor27@example.com
+28,Silver Line Traders 28,Nashik,India,vendor28@example.com
+29,Metro Wholesale 29,Jaipur,India,vendor29@example.com
+30,United Food Services 30,Ahmedabad,India,vendor30@example.com
+31,Fresh Valley Foods 31,Pune,India,vendor31@example.com
+32,Green Basket Supplies 32,Mumbai,India,vendor32@example.com
+33,Sunrise Wholesale 33,Delhi,India,vendor33@example.com
+34,Blue Ocean Traders 34,Bengaluru,India,vendor34@example.com
+35,Golden Harvest Ltd 35,Hyderabad,India,vendor35@example.com
+36,Prime Distribution 36,Chennai,India,vendor36@example.com
+37,Evergreen Supplies 37,Nagpur,India,vendor37@example.com
+38,Silver Line Traders 38,Nashik,India,vendor38@example.com
+39,Metro Wholesale 39,Jaipur,India,vendor39@example.com
+40,United Food Services 40,Ahmedabad,India,vendor40@example.com
+41,Fresh Valley Foods 41,Pune,India,vendor41@example.com
+42,Green Basket Supplies 42,Mumbai,India,vendor42@example.com
+43,Sunrise Wholesale 43,Delhi,India,vendor43@example.com
+44,Blue Ocean Traders 44,Bengaluru,India,vendor44@example.com
+45,Golden Harvest Ltd 45,Hyderabad,India,vendor45@example.com
+46,Prime Distribution 46,Chennai,India,vendor46@example.com
+47,Evergreen Supplies 47,Nagpur,India,vendor47@example.com
+48,Silver Line Traders 48,Nashik,India,vendor48@example.com
+49,Metro Wholesale 49,Jaipur,India,vendor49@example.com
+50,United Food Services 50,Ahmedabad,India,vendor50@example.com
+51,Fresh Valley Foods 51,Pune,India,vendor51@example.com
+52,Green Basket Supplies 52,Mumbai,India,vendor52@example.com
+53,Sunrise Wholesale 53,Delhi,India,vendor53@example.com
+54,Blue Ocean Traders 54,Bengaluru,India,vendor54@example.com
+55,Golden Harvest Ltd 55,Hyderabad,India,vendor55@example.com
+56,Prime Distribution 56,Chennai,India,vendor56@example.com
+57,Evergreen Supplies 57,Nagpur,India,vendor57@example.com
+58,Silver Line Traders 58,Nashik,India,vendor58@example.com
+59,Metro Wholesale 59,Jaipur,India,vendor59@example.com
+60,United Food Services 60,Ahmedabad,India,vendor60@example.com
+61,Fresh Valley Foods 61,Pune,India,vendor61@example.com
+62,Green Basket Supplies 62,Mumbai,India,vendor62@example.com
+63,Sunrise Wholesale 63,Delhi,India,vendor63@example.com
+64,Blue Ocean Traders 64,Bengaluru,India,vendor64@example.com
+65,Golden Harvest Ltd 65,Hyderabad,India,vendor65@example.com
+66,Prime Distribution 66,Chennai,India,vendor66@example.com
+67,Evergreen Supplies 67,Nagpur,India,vendor67@example.com
+68,Silver Line Traders 68,Nashik,India,vendor68@example.com
+69,Metro Wholesale 69,Jaipur,India,vendor69@example.com
+70,United Food Services 70,Ahmedabad,India,vendor70@example.com
+71,Fresh Valley Foods 71,Pune,India,vendor71@example.com
+72,Green Basket Supplies 72,Mumbai,India,vendor72@example.com
+73,Sunrise Wholesale 73,Delhi,India,vendor73@example.com
+74,Blue Ocean Traders 74,Bengaluru,India,vendor74@example.com
+75,Golden Harvest Ltd 75,Hyderabad,India,vendor75@example.com
+76,Prime Distribution 76,Chennai,India,vendor76@example.com
+77,Evergreen Supplies 77,Nagpur,India,vendor77@example.com
+78,Silver Line Traders 78,Nashik,India,vendor78@example.com
+79,Metro Wholesale 79,Jaipur,India,vendor79@example.com
+80,United Food Services 80,Ahmedabad,India,vendor80@example.com
+81,Fresh Valley Foods 81,Pune,India,vendor81@example.com
+82,Green Basket Supplies 82,Mumbai,India,vendor82@example.com
+83,Sunrise Wholesale 83,Delhi,India,vendor83@example.com
+84,Blue Ocean Traders 84,Bengaluru,India,vendor84@example.com
+85,Golden Harvest Ltd 85,Hyderabad,India,vendor85@example.com
+86,Prime Distribution 86,Chennai,India,vendor86@example.com
+87,Evergreen Supplies 87,Nagpur,India,vendor87@example.com
+88,Silver Line Traders 88,Nashik,India,vendor88@example.com
+89,Metro Wholesale 89,Jaipur,India,vendor89@example.com
+90,United Food Services 90,Ahmedabad,India,vendor90@example.com
+91,Fresh Valley Foods 91,Pune,India,vendor91@example.com
+92,Green Basket Supplies 92,Mumbai,India,vendor92@example.com
+93,Sunrise Wholesale 93,Delhi,India,vendor93@example.com
+94,Blue Ocean Traders 94,Bengaluru,India,vendor94@example.com
+95,Golden Harvest Ltd 95,Hyderabad,India,vendor95@example.com
+96,Prime Distribution 96,Chennai,India,vendor96@example.com
+97,Evergreen Supplies 97,Nagpur,India,vendor97@example.com
+98,Silver Line Traders 98,Nashik,India,vendor98@example.com
+99,Metro Wholesale 99,Jaipur,India,vendor99@example.com
+100,United Food Services 100,Ahmedabad,India,vendor100@example.com
+101,Fresh Valley Foods 101,Pune,India,vendor101@example.com
+102,Green Basket Supplies 102,Mumbai,India,vendor102@example.com
+103,Sunrise Wholesale 103,Delhi,India,vendor103@example.com
+104,Blue Ocean Traders 104,Bengaluru,India,vendor104@example.com
+105,Golden Harvest Ltd 105,Hyderabad,India,vendor105@example.com
+106,Prime Distribution 106,Chennai,India,vendor106@example.com
+107,Evergreen Supplies 107,Nagpur,India,vendor107@example.com
+108,Silver Line Traders 108,Nashik,India,vendor108@example.com
+109,Metro Wholesale 109,Jaipur,India,vendor109@example.com
+110,United Food Services 110,Ahmedabad,India,vendor110@example.com
+111,Fresh Valley Foods 111,Pune,India,vendor111@example.com
+112,Green Basket Supplies 112,Mumbai,India,vendor112@example.com
+113,Sunrise Wholesale 113,Delhi,India,vendor113@example.com
+114,Blue Ocean Traders 114,Bengaluru,India,vendor114@example.com
+115,Golden Harvest Ltd 115,Hyderabad,India,vendor115@example.com
+116,Prime Distribution 116,Chennai,India,vendor116@example.com
+117,Evergreen Supplies 117,Nagpur,India,vendor117@example.com
+118,Silver Line Traders 118,Nashik,India,vendor118@example.com
+119,Metro Wholesale 119,Jaipur,India,vendor119@example.com
+120,United Food Services 120,Ahmedabad,India,vendor120@example.com
+121,Fresh Valley Foods 121,Pune,India,vendor121@example.com
+122,Green Basket Supplies 122,Mumbai,India,vendor122@example.com
+123,Sunrise Wholesale 123,Delhi,India,vendor123@example.com
+124,Blue Ocean Traders 124,Bengaluru,India,vendor124@example.com
+125,Golden Harvest Ltd 125,Hyderabad,India,vendor125@example.com
+126,Prime Distribution 126,Chennai,India,vendor126@example.com
+127,Evergreen Supplies 127,Nagpur,India,vendor127@example.com
+128,Silver Line Traders 128,Nashik,India,vendor128@example.com
+129,Metro Wholesale 129,Jaipur,India,vendor129@example.com
+130,United Food Services 130,Ahmedabad,India,vendor130@example.com
+131,Fresh Valley Foods 131,Pune,India,vendor131@example.com
+132,Green Basket Supplies 132,Mumbai,India,vendor132@example.com
+133,Sunrise Wholesale 133,Delhi,India,vendor133@example.com
+134,Blue Ocean Traders 134,Bengaluru,India,vendor134@example.com
+135,Golden Harvest Ltd 135,Hyderabad,India,vendor135@example.com
+136,Prime Distribution 136,Chennai,India,vendor136@example.com
+137,Evergreen Supplies 137,Nagpur,India,vendor137@example.com
+138,Silver Line Traders 138,Nashik,India,vendor138@example.com
+139,Metro Wholesale 139,Jaipur,India,vendor139@example.com
+140,United Food Services 140,Ahmedabad,India,vendor140@example.com
+141,Fresh Valley Foods 141,Pune,India,vendor141@example.com
+142,Green Basket Supplies 142,Mumbai,India,vendor142@example.com
+143,Sunrise Wholesale 143,Delhi,India,vendor143@example.com
+144,Blue Ocean Traders 144,Bengaluru,India,vendor144@example.com
+145,Golden Harvest Ltd 145,Hyderabad,India,vendor145@example.com
+146,Prime Distribution 146,Chennai,India,vendor146@example.com
+147,Evergreen Supplies 147,Nagpur,India,vendor147@example.com
+148,Silver Line Traders 148,Nashik,India,vendor148@example.com
+149,Metro Wholesale 149,Jaipur,India,vendor149@example.com
+150,United Food Services 150,Ahmedabad,India,vendor150@example.com
+151,Fresh Valley Foods 151,Pune,India,vendor151@example.com
+152,Green Basket Supplies 152,Mumbai,India,vendor152@example.com
+153,Sunrise Wholesale 153,Delhi,India,vendor153@example.com
+154,Blue Ocean Traders 154,Bengaluru,India,vendor154@example.com
+155,Golden Harvest Ltd 155,Hyderabad,India,vendor155@example.com
+156,Prime Distribution 156,Chennai,India,vendor156@example.com
+157,Evergreen Supplies 157,Nagpur,India,vendor157@example.com
+158,Silver Line Traders 158,Nashik,India,vendor158@example.com
+159,Metro Wholesale 159,Jaipur,India,vendor159@example.com
+160,United Food Services 160,Ahmedabad,India,vendor160@example.com
+161,Fresh Valley Foods 161,Pune,India,vendor161@example.com
+162,Green Basket Supplies 162,Mumbai,India,vendor162@example.com
+163,Sunrise Wholesale 163,Delhi,India,vendor163@example.com
+164,Blue Ocean Traders 164,Bengaluru,India,vendor164@example.com
+165,Golden Harvest Ltd 165,Hyderabad,India,vendor165@example.com
+166,Prime Distribution 166,Chennai,India,vendor166@example.com
+167,Evergreen Supplies 167,Nagpur,India,vendor167@example.com
+168,Silver Line Traders 168,Nashik,India,vendor168@example.com
+169,Metro Wholesale 169,Jaipur,India,vendor169@example.com
+170,United Food Services 170,Ahmedabad,India,vendor170@example.com
+171,Fresh Valley Foods 171,Pune,India,vendor171@example.com
+172,Green Basket Supplies 172,Mumbai,India,vendor172@example.com
+173,Sunrise Wholesale 173,Delhi,India,vendor173@example.com
+174,Blue Ocean Traders 174,Bengaluru,India,vendor174@example.com
+175,Golden Harvest Ltd 175,Hyderabad,India,vendor175@example.com
+176,Prime Distribution 176,Chennai,India,vendor176@example.com
+177,Evergreen Supplies 177,Nagpur,India,vendor177@example.com
+178,Silver Line Traders 178,Nashik,India,vendor178@example.com
+179,Metro Wholesale 179,Jaipur,India,vendor179@example.com
+180,United Food Services 180,Ahmedabad,India,vendor180@example.com
+181,Fresh Valley Foods 181,Pune,India,vendor181@example.com
+182,Green Basket Supplies 182,Mumbai,India,vendor182@example.com
+183,Sunrise Wholesale 183,Delhi,India,vendor183@example.com
+184,Blue Ocean Traders 184,Bengaluru,India,vendor184@example.com
+185,Golden Harvest Ltd 185,Hyderabad,India,vendor185@example.com
+186,Prime Distribution 186,Chennai,India,vendor186@example.com
+187,Evergreen Supplies 187,Nagpur,India,vendor187@example.com
+188,Silver Line Traders 188,Nashik,India,vendor188@example.com
+189,Metro Wholesale 189,Jaipur,India,vendor189@example.com
+190,United Food Services 190,Ahmedabad,India,vendor190@example.com
+191,Fresh Valley Foods 191,Pune,India,vendor191@example.com
+192,Green Basket Supplies 192,Mumbai,India,vendor192@example.com
+193,Sunrise Wholesale 193,Delhi,India,vendor193@example.com
+194,Blue Ocean Traders 194,Bengaluru,India,vendor194@example.com
+195,Golden Harvest Ltd 195,Hyderabad,India,vendor195@example.com
+196,Prime Distribution 196,Chennai,India,vendor196@example.com
+197,Evergreen Supplies 197,Nagpur,India,vendor197@example.com
+198,Silver Line Traders 198,Nashik,India,vendor198@example.com
+199,Metro Wholesale 199,Jaipur,India,vendor199@example.com
+200,United Food Services 200,Ahmedabad,India,vendor200@example.com
+201,Fresh Valley Foods 201,Pune,India,vendor201@example.com
+202,Green Basket Supplies 202,Mumbai,India,vendor202@example.com
+203,Sunrise Wholesale 203,Delhi,India,vendor203@example.com
+204,Blue Ocean Traders 204,Bengaluru,India,vendor204@example.com
+205,Golden Harvest Ltd 205,Hyderabad,India,vendor205@example.com
+206,Prime Distribution 206,Chennai,India,vendor206@example.com
+207,Evergreen Supplies 207,Nagpur,India,vendor207@example.com
+208,Silver Line Traders 208,Nashik,India,vendor208@example.com
+209,Metro Wholesale 209,Jaipur,India,vendor209@example.com
+210,United Food Services 210,Ahmedabad,India,vendor210@example.com
+211,Fresh Valley Foods 211,Pune,India,vendor211@example.com
+212,Green Basket Supplies 212,Mumbai,India,vendor212@example.com
+213,Sunrise Wholesale 213,Delhi,India,vendor213@example.com
+214,Blue Ocean Traders 214,Bengaluru,India,vendor214@example.com
+215,Golden Harvest Ltd 215,Hyderabad,India,vendor215@example.com
+216,Prime Distribution 216,Chennai,India,vendor216@example.com
+217,Evergreen Supplies 217,Nagpur,India,vendor217@example.com
+218,Silver Line Traders 218,Nashik,India,vendor218@example.com
+219,Metro Wholesale 219,Jaipur,India,vendor219@example.com
+220,United Food Services 220,Ahmedabad,India,vendor220@example.com
+221,Fresh Valley Foods 221,Pune,India,vendor221@example.com
+222,Green Basket Supplies 222,Mumbai,India,vendor222@example.com
+223,Sunrise Wholesale 223,Delhi,India,vendor223@example.com
+224,Blue Ocean Traders 224,Bengaluru,India,vendor224@example.com
+225,Golden Harvest Ltd 225,Hyderabad,India,vendor225@example.com
+226,Prime Distribution 226,Chennai,India,vendor226@example.com
+227,Evergreen Supplies 227,Nagpur,India,vendor227@example.com
+228,Silver Line Traders 228,Nashik,India,vendor228@example.com
+229,Metro Wholesale 229,Jaipur,India,vendor229@example.com
+230,United Food Services 230,Ahmedabad,India,vendor230@example.com
+231,Fresh Valley Foods 231,Pune,India,vendor231@example.com
+232,Green Basket Supplies 232,Mumbai,India,vendor232@example.com
+233,Sunrise Wholesale 233,Delhi,India,vendor233@example.com
+234,Blue Ocean Traders 234,Bengaluru,India,vendor234@example.com
+235,Golden Harvest Ltd 235,Hyderabad,India,vendor235@example.com
+236,Prime Distribution 236,Chennai,India,vendor236@example.com
+237,Evergreen Supplies 237,Nagpur,India,vendor237@example.com
+238,Silver Line Traders 238,Nashik,India,vendor238@example.com
+239,Metro Wholesale 239,Jaipur,India,vendor239@example.com
+240,United Food Services 240,Ahmedabad,India,vendor240@example.com
+241,Fresh Valley Foods 241,Pune,India,vendor241@example.com
+242,Green Basket Supplies 242,Mumbai,India,vendor242@example.com
+243,Sunrise Wholesale 243,Delhi,India,vendor243@example.com
+244,Blue Ocean Traders 244,Bengaluru,India,vendor244@example.com
+245,Golden Harvest Ltd 245,Hyderabad,India,vendor245@example.com
+246,Prime Distribution 246,Chennai,India,vendor246@example.com
+247,Evergreen Supplies 247,Nagpur,India,vendor247@example.com
+248,Silver Line Traders 248,Nashik,India,vendor248@example.com
+249,Metro Wholesale 249,Jaipur,India,vendor249@example.com
+250,United Food Services 250,Ahmedabad,India,vendor250@example.com

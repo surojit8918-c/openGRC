@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1379
+From: Employee 045 <emp045@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 09 Mar 2026 00:00:00 +0000
+Message-ID: <1379_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1379 for Silver Line Traders 108 for $9,114.00 against purc=
+hase order 1379.
+Approval date: 2026-03-09.
+
+Regards,
+Employee 045
+EMP045

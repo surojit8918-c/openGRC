@@ -1,0 +1,11 @@
+employee_id,employee_name,department,hire_date,termination_date,employment_status
+BH_EMP_001,Blue Heron Employee 001,Finance,2024-01-01,,Active
+BH_EMP_002,Blue Heron Employee 002,HR,2024-01-01,,Active
+BH_EMP_003,Blue Heron Employee 003,IT,2024-01-01,,Active
+BH_EMP_004,Blue Heron Employee 004,Clinical Operations,2024-01-01,,Active
+BH_EMP_005,Blue Heron Employee 005,Finance,2024-01-01,,Active
+BH_EMP_006,Blue Heron Employee 006,HR,2024-01-01,,Active
+BH_EMP_007,Blue Heron Employee 007,IT,2024-01-01,,Active
+BH_EMP_008,Blue Heron Employee 008,Clinical Operations,2024-01-01,,Active
+BH_EMP_009,Blue Heron Employee 009,Finance,2024-01-01,,Active
+BH_EMP_010,Blue Heron Employee 010,HR,2024-01-01,,Active

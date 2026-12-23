@@ -1,0 +1,19 @@
+Subject: Approval confirmation - Invoice 1018
+From: Employee 393 <emp393@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Tue, 05 May 2026 00:00:00 +0000
+Message-ID: <1018_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1018 for Golden Harvest Ltd 165 for $9,084.00 against purch=
+ase order 1018.
+My delegated approval authority limit is $5,000.00. This invoice exceeds that=
+ limit and requires higher-level authorization.
+
+Regards,
+Employee 393
+EMP393

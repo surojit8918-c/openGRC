@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 654
+From: Employee 191 <emp191@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Fri, 26 Jun 2026 00:00:00 +0000
+Message-ID: <654_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 654 for Golden Harvest Ltd 95 for $9,845.00 against purchas=
+e order 654.
+Approval date: 2026-06-26.
+
+Regards,
+Employee 191
+EMP191

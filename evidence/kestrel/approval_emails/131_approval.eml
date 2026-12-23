@@ -1,0 +1,19 @@
+Subject: Approval confirmation - Invoice 131
+From: Employee 299 <emp299@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Sat, 20 Jun 2026 00:00:00 +0000
+Message-ID: <131_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 131 for Blue Ocean Traders 104 for $9,833.00 against purcha=
+se order 131.
+Payment record shows payment date: 2026-06-18.
+This approval is issued on 2026-06-20.
+
+Regards,
+Employee 299
+EMP299

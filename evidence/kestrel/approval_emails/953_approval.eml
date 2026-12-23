@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 953
+From: Employee 173 <emp173@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Tue, 23 Jun 2026 00:00:00 +0000
+Message-ID: <953_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 953 for Metro Wholesale 119 for $9,420.00 against purchase =
+order 953.
+Approval date: 2026-06-23.
+
+Regards,
+Employee 173
+EMP173

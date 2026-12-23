@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1140
+From: Employee 043 <emp043@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Sun, 28 Jun 2026 00:00:00 +0000
+Message-ID: <1140_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1140 for Silver Line Traders 218 for $2,291.00 against purc=
+hase order 1140.
+Approval date: 2026-06-28.
+
+Regards,
+Employee 043
+EMP043

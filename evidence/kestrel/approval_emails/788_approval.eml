@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 788
+From: Employee 063 <emp063@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 29 Jun 2026 00:00:00 +0000
+Message-ID: <788_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 788 for Evergreen Supplies 197 for $7,325.00 against purcha=
+se order 788.
+Approval date: 2026-06-29.
+
+Regards,
+Employee 063
+EMP063

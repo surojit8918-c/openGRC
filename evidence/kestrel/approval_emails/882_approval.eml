@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 882
+From: Employee 289 <emp289@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Thu, 25 Jun 2026 00:00:00 +0000
+Message-ID: <882_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 882 for Sunrise Wholesale 123 for $3,767.00 against purchas=
+e order 882.
+Approval date: 2026-06-25.
+
+Regards,
+Employee 289
+EMP289

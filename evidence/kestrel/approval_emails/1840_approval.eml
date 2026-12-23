@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1840
+From: Employee 222 <emp222@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 15 Jun 2026 00:00:00 +0000
+Message-ID: <1840_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1840 for Prime Distribution 156 for $3,303.00 against purch=
+ase order 40.
+Approval date: 2026-06-15.
+
+Regards,
+Employee 222
+EMP222

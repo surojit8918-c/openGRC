@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 2234
+From: Employee 384 <emp384@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Wed, 10 Jun 2026 00:00:00 +0000
+Message-ID: <2234_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 2234 for Blue Ocean Traders 44 for $1,793.00 against purcha=
+se order 434.
+Approval date: 2026-06-10.
+
+Regards,
+Employee 384
+EMP384

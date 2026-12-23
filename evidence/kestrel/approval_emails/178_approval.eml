@@ -1,0 +1,19 @@
+Subject: Approval confirmation - Invoice 178
+From: Employee 169 <emp169@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Sat, 09 May 2026 00:00:00 +0000
+Message-ID: <178_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 178 for Evergreen Supplies 57 for $8,041.00 against purchas=
+e order 178.
+Payment record shows payment date: 2026-05-07.
+This approval is issued on 2026-05-09.
+
+Regards,
+Employee 169
+EMP169

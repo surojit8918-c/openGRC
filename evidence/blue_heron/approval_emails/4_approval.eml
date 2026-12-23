@@ -1,0 +1,20 @@
+Subject: Approval confirmation - Invoice 4
+From: Blue Heron Employee 005 <bh_emp_005@blueheron.example>
+To: accounts.payable@blueheron.example
+Date: Tue, 03 Feb 2026 00:00:00 +0000
+Message-ID: <4_approval@evidence.blueheron.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 4 for Blue Heron Medical Supplier 4 for $2,400.00 against p=
+urchase order 4.
+Approval date: 2026-02-03.
+Payment record date: 2026-02-05.
+
+Regards,
+Blue Heron Employee 005
+BH_EMP_005
+Blue Heron Clinics

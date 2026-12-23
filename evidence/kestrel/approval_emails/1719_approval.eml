@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1719
+From: Employee 010 <emp010@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Wed, 17 Jun 2026 00:00:00 +0000
+Message-ID: <1719_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1719 for United Food Services 130 for $7,359.00 against pur=
+chase order 1719.
+Approval date: 2026-06-17.
+
+Regards,
+Employee 010
+EMP010

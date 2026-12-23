@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1482
+From: Employee 211 <emp211@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Fri, 10 Apr 2026 00:00:00 +0000
+Message-ID: <1482_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1482 for Evergreen Supplies 147 for $8,303.00 against purch=
+ase order 1482.
+Approval date: 2026-04-10.
+
+Regards,
+Employee 211
+EMP211

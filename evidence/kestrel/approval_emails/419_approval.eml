@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 419
+From: Employee 234 <emp234@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Sat, 06 Jun 2026 00:00:00 +0000
+Message-ID: <419_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 419 for United Food Services 20 for $4,842.00 against purch=
+ase order 419.
+Approval date: 2026-06-06.
+
+Regards,
+Employee 234
+EMP234

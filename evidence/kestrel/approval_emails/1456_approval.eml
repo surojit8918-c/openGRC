@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1456
+From: Employee 183 <emp183@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 15 Jun 2026 00:00:00 +0000
+Message-ID: <1456_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1456 for United Food Services 170 for $5,372.00 against pur=
+chase order 1456.
+Approval date: 2026-06-15.
+
+Regards,
+Employee 183
+EMP183

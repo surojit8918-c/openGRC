@@ -1,0 +1,308 @@
+{
+    "duplicate_payments": {
+        "expected": 6,
+        "actual": 6,
+        "result": "PASS",
+        "records": [
+            {
+                "payment_ids": [
+                    "402",
+                    "2299"
+                ],
+                "invoice_id": "402",
+                "vendor_id": "236",
+                "amount_usd": "14624"
+            },
+            {
+                "payment_ids": [
+                    "930",
+                    "2295"
+                ],
+                "invoice_id": "930",
+                "vendor_id": "72",
+                "amount_usd": "1219"
+            },
+            {
+                "payment_ids": [
+                    "1399",
+                    "2296"
+                ],
+                "invoice_id": "1399",
+                "vendor_id": "224",
+                "amount_usd": "3887"
+            },
+            {
+                "payment_ids": [
+                    "1787",
+                    "2300"
+                ],
+                "invoice_id": "1787",
+                "vendor_id": "157",
+                "amount_usd": "6128"
+            },
+            {
+                "payment_ids": [
+                    "2143",
+                    "2297"
+                ],
+                "invoice_id": "2143",
+                "vendor_id": "198",
+                "amount_usd": "5895"
+            },
+            {
+                "payment_ids": [
+                    "2159",
+                    "2298"
+                ],
+                "invoice_id": "2159",
+                "vendor_id": "197",
+                "amount_usd": "7156"
+            }
+        ]
+    },
+    "unknown_vendor_payments": {
+        "expected": 3,
+        "actual": 3,
+        "result": "PASS",
+        "payment_ids": [
+            "7",
+            "8",
+            "9"
+        ]
+    },
+    "same_person_approval": {
+        "expected": 9,
+        "actual": 9,
+        "result": "PASS",
+        "invoice_ids": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+        ]
+    },
+    "payment_before_approval": {
+        "expected": 7,
+        "actual": 7,
+        "result": "PASS",
+        "payment_ids": [
+            "199",
+            "270",
+            "475",
+            "1086",
+            "1705",
+            "1827",
+            "2022"
+        ]
+    },
+    "split_purchases": {
+        "expected": 4,
+        "actual": 4,
+        "provisional_approval_limit_usd": 10000,
+        "result": "PASS",
+        "records": [
+            {
+                "vendor_id": "1",
+                "order_date": "2026-03-10",
+                "purchase_order_ids": [
+                    "1",
+                    "2",
+                    "3"
+                ],
+                "combined_amount_usd": 13500.0
+            },
+            {
+                "vendor_id": "2",
+                "order_date": "2026-03-20",
+                "purchase_order_ids": [
+                    "4",
+                    "5",
+                    "6"
+                ],
+                "combined_amount_usd": 15600.0
+            },
+            {
+                "vendor_id": "3",
+                "order_date": "2026-04-05",
+                "purchase_order_ids": [
+                    "7",
+                    "8",
+                    "9"
+                ],
+                "combined_amount_usd": 18000.0
+            },
+            {
+                "vendor_id": "4",
+                "order_date": "2026-04-15",
+                "purchase_order_ids": [
+                    "10",
+                    "11",
+                    "12"
+                ],
+                "combined_amount_usd": 21000.0
+            }
+        ]
+    },
+    "payment_invoice_relationships": {
+        "expected": {
+            "invalid_invoice_references": 0,
+            "amount_mismatches": 0,
+            "vendor_mismatches": 3,
+            "invoices_paid_more_than_once": 6,
+            "unpaid_invoices": 106
+        },
+        "actual": {
+            "invalid_invoice_references": 0,
+            "amount_mismatches": 0,
+            "vendor_mismatches": 3,
+            "invoices_paid_more_than_once": 6,
+            "unpaid_invoices": 106
+        },
+        "result": "PASS",
+        "invalid_reference_payment_ids": [],
+        "amount_mismatch_payment_ids": [],
+        "vendor_mismatch_payment_ids": [
+            "7",
+            "8",
+            "9"
+        ],
+        "unpaid_invoice_ids": [
+            "2295",
+            "2296",
+            "2297",
+            "2298",
+            "2299",
+            "2300",
+            "2301",
+            "2302",
+            "2303",
+            "2304",
+            "2305",
+            "2306",
+            "2307",
+            "2308",
+            "2309",
+            "2310",
+            "2311",
+            "2312",
+            "2313",
+            "2314",
+            "2315",
+            "2316",
+            "2317",
+            "2318",
+            "2319",
+            "2320",
+            "2321",
+            "2322",
+            "2323",
+            "2324",
+            "2325",
+            "2326",
+            "2327",
+            "2328",
+            "2329",
+            "2330",
+            "2331",
+            "2332",
+            "2333",
+            "2334",
+            "2335",
+            "2336",
+            "2337",
+            "2338",
+            "2339",
+            "2340",
+            "2341",
+            "2342",
+            "2343",
+            "2344",
+            "2345",
+            "2346",
+            "2347",
+            "2348",
+            "2349",
+            "2350",
+            "2351",
+            "2352",
+            "2353",
+            "2354",
+            "2355",
+            "2356",
+            "2357",
+            "2358",
+            "2359",
+            "2360",
+            "2361",
+            "2362",
+            "2363",
+            "2364",
+            "2365",
+            "2366",
+            "2367",
+            "2368",
+            "2369",
+            "2370",
+            "2371",
+            "2372",
+            "2373",
+            "2374",
+            "2375",
+            "2376",
+            "2377",
+            "2378",
+            "2379",
+            "2380",
+            "2381",
+            "2382",
+            "2383",
+            "2384",
+            "2385",
+            "2386",
+            "2387",
+            "2388",
+            "2389",
+            "2390",
+            "2391",
+            "2392",
+            "2393",
+            "2394",
+            "2395",
+            "2396",
+            "2397",
+            "2398",
+            "2399",
+            "2400"
+        ]
+    },
+    "terminated_employees_active_access": {
+        "expected_leavers": 40,
+        "actual_leavers": 40,
+        "expected_access_records": 600,
+        "actual_access_records": 600,
+        "expected_active_leavers": 5,
+        "actual_active_leavers": 5,
+        "expected_active_access_records": 20,
+        "actual_active_access_records": 20,
+        "expected_employee_ids": [
+            "EMP001",
+            "EMP002",
+            "EMP003",
+            "EMP004",
+            "EMP005"
+        ],
+        "actual_employee_ids": [
+            "EMP001",
+            "EMP002",
+            "EMP003",
+            "EMP004",
+            "EMP005"
+        ],
+        "result": "PASS"
+    }
+}

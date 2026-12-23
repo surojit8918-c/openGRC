@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 2233
+From: Employee 306 <emp306@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Sun, 07 Jun 2026 00:00:00 +0000
+Message-ID: <2233_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 2233 for Prime Distribution 106 for $3,450.00 against purch=
+ase order 433.
+Approval date: 2026-06-07.
+
+Regards,
+Employee 306
+EMP306

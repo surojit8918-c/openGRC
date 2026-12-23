@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 896
+From: Employee 212 <emp212@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Mon, 08 Jun 2026 00:00:00 +0000
+Message-ID: <896_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 896 for United Food Services 70 for $2,345.00 against purch=
+ase order 896.
+Approval date: 2026-06-08.
+
+Regards,
+Employee 212
+EMP212

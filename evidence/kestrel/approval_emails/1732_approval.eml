@@ -1,0 +1,18 @@
+Subject: Approval confirmation - Invoice 1732
+From: Employee 115 <emp115@kestrel.example>
+To: accounts.payable@kestrel.example
+Date: Thu, 05 Feb 2026 00:00:00 +0000
+Message-ID: <1732_approval@evidence.kestrel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Accounts Payable,
+
+I approve invoice 1732 for Green Basket Supplies 182 for $6,271.00 against pu=
+rchase order 1732.
+Approval date: 2026-02-05.
+
+Regards,
+Employee 115
+EMP115
