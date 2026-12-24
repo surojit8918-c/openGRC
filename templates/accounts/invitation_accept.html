@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Accept Invitation | openGRC</title>
+</head>
+<body>
+    <h1>Accept Organization Invitation</h1>
+
+    <p>
+        You have been invited to join an organization.
+        Click the button below to accept the invitation.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Accept Invitation</button>
+    </form>
+</body>
+</html>

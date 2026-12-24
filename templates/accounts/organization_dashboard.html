@@ -9,5 +9,11 @@
     <h2>{{ organization.name }}</h2>
 
     <p>You have access to this organization.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
 </body>
 </html>

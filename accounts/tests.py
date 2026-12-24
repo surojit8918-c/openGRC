@@ -1,10 +1,21 @@
-from django.test import TestCase
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+from django.test import TestCase, Client, TransactionTestCase, skipUnlessDBFeature
+from django.db import IntegrityError, transaction, close_old_connections
 from django.urls import reverse
-from django.db import IntegrityError, transaction
+
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.contrib.auth.models import AnonymousUser
+from django.utils import timezone
+from datetime import timedelta
 
 from accounts.models import User, Organization, Membership, Invitation
-from accounts.services import create_invitation, hash_invitation_token
+from accounts.services import (
+    create_invitation,
+    hash_invitation_token,
+    accept_invitation,
+)
 
 
 class OrganizationPermissionTests(TestCase):
@@ -334,3 +345,426 @@ class InvitationServiceTests(TestCase):
                 "existing@example.com",
                 Membership.Role.AUDITOR
             )
+
+
+@skipUnlessDBFeature("has_select_for_update")
+class InvitationConcurrencyTests(TransactionTestCase):
+
+    reset_sequences = True
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="concurrent-admin@example.com",
+            password="testpass123"
+        )
+
+        self.organization = Organization.objects.create(
+            name="Concurrency Test Organization"
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN
+        )
+
+    def test_concurrent_invitation_creation_is_serialized(self):
+        barrier = Barrier(2)
+
+        organization_id = self.organization.pk
+        admin_id = self.admin.pk
+
+        def create_invitation_in_thread():
+            close_old_connections()
+
+            try:
+                barrier.wait(timeout=10)
+
+                organization = Organization.objects.get(
+                    pk=organization_id
+                )
+
+                admin = User.objects.get(pk=admin_id)
+
+                invitation, raw_token = create_invitation(
+                    organization,
+                    admin,
+                    "concurrent-user@example.com",
+                    Membership.Role.AUDITOR
+                )
+
+                return invitation.pk
+
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            future_one = executor.submit(
+                create_invitation_in_thread
+            )
+
+            future_two = executor.submit(
+                create_invitation_in_thread
+            )
+
+            invitation_ids = [
+                future_one.result(timeout=30),
+                future_two.result(timeout=30)
+            ]
+
+        self.assertEqual(len(invitation_ids), 2)
+        self.assertNotEqual(
+            invitation_ids[0],
+            invitation_ids[1]
+        )
+
+        invitations = Invitation.objects.filter(
+            organization=self.organization,
+            email="concurrent-user@example.com"
+        )
+
+        self.assertEqual(invitations.count(), 2)
+
+        self.assertEqual(
+            invitations.filter(
+                accepted_at__isnull=True,
+                revoked_at__isnull=True
+            ).count(),
+            1
+        )
+
+        self.assertEqual(
+            invitations.filter(
+                revoked_at__isnull=False
+            ).count(),
+            1
+        )
+
+
+class InvitationAcceptanceTests(TestCase):
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="admin@example.com",
+            password="testpass123"
+        )
+
+        self.invited_user = User.objects.create_user(
+            email="invited@example.com",
+            password="testpass123"
+        )
+
+        self.organization = Organization.objects.create(
+            name="Acceptance Test Organization"
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN
+        )
+
+        self.invitation, self.raw_token = create_invitation(
+            self.organization,
+            self.admin,
+            "invited@example.com",
+            Membership.Role.AUDITOR
+        )
+
+    def test_user_without_email_cannot_accept_invitation(self):
+        self.invited_user.email = ""
+
+        with self.assertRaises(PermissionDenied):
+            accept_invitation(
+                self.raw_token,
+                self.invited_user
+            )
+
+    def test_acceptance_creates_new_membership(self):
+        membership = accept_invitation(
+            self.raw_token,
+            self.invited_user
+        )
+
+        self.assertEqual(membership.user, self.invited_user)
+        self.assertEqual(membership.organization, self.organization)
+        self.assertEqual(membership.role, Membership.Role.AUDITOR)
+        self.assertEqual(membership.status, Membership.Status.ACTIVE)
+
+        self.invitation.refresh_from_db()
+        self.assertIsNotNone(self.invitation.accepted_at)
+
+    def test_acceptance_reactivates_inactive_membership(self):
+        existing_membership = Membership.objects.create(
+            user=self.invited_user,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.INACTIVE
+        )
+
+        membership = accept_invitation(
+            self.raw_token,
+            self.invited_user
+        )
+
+        existing_membership.refresh_from_db()
+
+        self.assertEqual(membership.id, existing_membership.id)
+        self.assertEqual(membership.role, Membership.Role.AUDITOR)
+        self.assertEqual(membership.status, Membership.Status.ACTIVE)
+
+    def test_acceptance_reactivates_leaver_membership(self):
+        existing_membership = Membership.objects.create(
+            user=self.invited_user,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.LEAVER
+        )
+
+        membership = accept_invitation(
+            self.raw_token,
+            self.invited_user
+        )
+
+        existing_membership.refresh_from_db()
+
+        self.assertEqual(membership.id, existing_membership.id)
+        self.assertEqual(membership.status, Membership.Status.ACTIVE)
+
+    def test_invalid_token_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            accept_invitation(
+                "invalid-token",
+                self.invited_user
+            )
+
+    def test_expired_invitation_is_rejected(self):
+        self.invitation.expires_at = (
+            timezone.now() - timedelta(seconds=1)
+        )
+        self.invitation.save(update_fields=["expires_at"])
+
+        with self.assertRaises(ValidationError):
+            accept_invitation(
+                self.raw_token,
+                self.invited_user
+            )
+
+    def test_revoked_invitation_is_rejected(self):
+        self.invitation.revoked_at = timezone.now()
+        self.invitation.save(update_fields=["revoked_at"])
+
+        with self.assertRaises(ValidationError):
+            accept_invitation(
+                self.raw_token,
+                self.invited_user
+            )
+
+    def test_already_accepted_invitation_is_rejected(self):
+        self.invitation.accepted_at = timezone.now()
+        self.invitation.save(update_fields=["accepted_at"])
+
+        with self.assertRaises(ValidationError):
+            accept_invitation(
+                self.raw_token,
+                self.invited_user
+            )
+
+    def test_different_email_user_cannot_accept_invitation(self):
+        another_user = User.objects.create_user(
+            email="another@example.com",
+            password="testpass123"
+        )
+
+        with self.assertRaises(PermissionDenied):
+            accept_invitation(
+                self.raw_token,
+                another_user
+            )
+
+        self.assertFalse(
+            Membership.objects.filter(
+                user=another_user,
+                organization=self.organization
+            ).exists()
+        )
+
+    def test_existing_active_membership_is_rejected(self):
+        Membership.objects.create(
+            user=self.invited_user,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE
+        )
+
+        with self.assertRaises(ValidationError):
+            accept_invitation(
+                self.raw_token,
+                self.invited_user
+            )
+
+    def test_anonymous_user_cannot_accept_invitation(self):
+        with self.assertRaises(PermissionDenied):
+            accept_invitation(
+                self.raw_token,
+                AnonymousUser()
+            )
+
+class InvitationAcceptanceViewTests(TestCase):
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="admin-view@example.com",
+            password="testpass123"
+        )
+
+        self.invited_user = User.objects.create_user(
+            email="invited-view@example.com",
+            password="testpass123"
+        )
+
+        self.organization = Organization.objects.create(
+            name="Invitation View Test Organization"
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN
+        )
+
+        self.invitation, self.raw_token = create_invitation(
+            self.organization,
+            self.admin,
+            "invited-view@example.com",
+            Membership.Role.AUDITOR
+        )
+
+        self.url = reverse(
+            "accounts:invitation_accept",
+            kwargs={"raw_token": self.raw_token}
+        )
+
+    def test_get_displays_confirmation_page(self):
+        self.client.force_login(self.invited_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "accounts/invitation_accept.html"
+        )
+
+        self.assertFalse(
+            Membership.objects.filter(
+                user=self.invited_user,
+                organization=self.organization
+            ).exists()
+        )
+
+    def test_post_accepts_invitation(self):
+        self.client.force_login(self.invited_user)
+
+        response = self.client.post(self.url)
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "accounts:organization_dashboard",
+                kwargs={"organization_id": self.organization.id}
+            )
+        )
+
+        membership = Membership.objects.get(
+            user=self.invited_user,
+            organization=self.organization
+        )
+
+        self.assertEqual(membership.role, Membership.Role.AUDITOR)
+        self.assertEqual(membership.status, Membership.Status.ACTIVE)
+
+        self.invitation.refresh_from_db()
+        self.assertIsNotNone(self.invitation.accepted_at)
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={self.url}"
+        )
+
+    def test_invalid_token_redirects_to_dashboard(self):
+        self.client.force_login(self.invited_user)
+
+        invalid_url = reverse(
+            "accounts:invitation_accept",
+            kwargs={"raw_token": "invalid-token"}
+        )
+
+        response = self.client.post(invalid_url)
+
+        self.assertRedirects(
+            response,
+            reverse("accounts:dashboard")
+        )
+
+        self.assertFalse(
+            Membership.objects.filter(
+                user=self.invited_user,
+                organization=self.organization
+            ).exists()
+        )
+
+
+class InvitationAcceptanceCsrfTests(TestCase):
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="csrf-admin@example.com",
+            password="testpass123"
+        )
+
+        self.invited_user = User.objects.create_user(
+            email="csrf-user@example.com",
+            password="testpass123"
+        )
+
+        self.organization = Organization.objects.create(
+            name="CSRF Test Organization"
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN
+        )
+
+        self.invitation, self.raw_token = create_invitation(
+            self.organization,
+            self.admin,
+            "csrf-user@example.com",
+            Membership.Role.AUDITOR
+        )
+
+        self.client = Client(enforce_csrf_checks=True)
+
+        self.client.force_login(self.invited_user)
+
+    def test_post_without_csrf_token_is_rejected(self):
+        url = reverse(
+            "accounts:invitation_accept",
+            kwargs={"raw_token": self.raw_token}
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertFalse(
+            Membership.objects.filter(
+                user=self.invited_user,
+                organization=self.organization
+            ).exists()
+        )
