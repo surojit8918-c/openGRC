@@ -1,3 +1,264 @@
-from django.db import models
 
-# Create your models here.
+import uuid
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+
+
+class ProjectType(models.Model):
+    """
+    Organization-specific project type and configuration.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    organization = models.ForeignKey(
+        "accounts.Organization",
+        on_delete=models.PROTECT,
+        related_name="project_types",
+    )
+
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+
+    # Configurable project metadata
+    labels = models.JSONField(default=dict, blank=True)
+    rating_scale = models.JSONField(default=dict, blank=True)
+    rounds = models.JSONField(default=list, blank=True)
+    custom_fields = models.JSONField(default=list, blank=True)
+
+    is_active = models.BooleanField(default=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_project_types",
+    )
+
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_project_types",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"],
+                name="unique_project_type_name_per_org",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.organization.name} - {self.name}"
+
+
+class Project(models.Model):
+    """
+    Main project record belonging to an organization.
+    """
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        ACTIVE = "ACTIVE", "Active"
+        ON_HOLD = "ON_HOLD", "On Hold"
+        COMPLETED = "COMPLETED", "Completed"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    organization = models.ForeignKey(
+        "accounts.Organization",
+        on_delete=models.PROTECT,
+        related_name="projects",
+    )
+
+    project_type = models.ForeignKey(
+        ProjectType,
+        on_delete=models.PROTECT,
+        related_name="projects",
+    )
+
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+
+    custom_fields = models.JSONField(default=dict, blank=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_projects",
+    )
+
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_projects",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    # Archive and soft-delete are separate operations.
+    is_archived = models.BooleanField(default=False)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    archived_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="archived_projects",
+    )
+
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="deleted_projects",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["organization", "status"],
+                name="project_org_status_idx",
+            ),
+            models.Index(
+                fields=["organization", "is_archived"],
+                name="project_org_archive_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(start_date__isnull=True)
+                    | Q(end_date__isnull=True)
+                    | Q(end_date__gte=models.F("start_date"))
+                ),
+                name="project_end_date_after_start",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.organization_id
+            and self.project_type_id
+            and self.project_type.organization_id != self.organization_id
+        ):
+            raise ValidationError({
+                "project_type": (
+                    "Project type must belong to the same organization."
+                )
+            })
+
+        if (
+            self.start_date
+            and self.end_date
+            and self.end_date < self.start_date
+        ):
+            raise ValidationError({
+                "end_date": "End date cannot be before start date."
+            })
+
+    def __str__(self):
+        return self.name
+
+
+class ProjectMembership(models.Model):
+    """
+    Assigns a user to a project.
+
+    Permissions are derived from organization membership and role.
+    This model intentionally has no project-level role field.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="project_memberships",
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="project_assignments",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "user"],
+                name="unique_user_project_assignment",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+
+        if not self.project_id or not self.user_id:
+            return
+
+        from accounts.models import Membership
+
+        has_active_membership = Membership.objects.filter(
+            user_id=self.user_id,
+            organization_id=self.project.organization_id,
+            status=Membership.Status.ACTIVE,
+        ).exists()
+
+        if not has_active_membership:
+            raise ValidationError({
+                "user": (
+                    "User must have an active membership "
+                    "in the project's organization."
+                )
+            })
+
+    def __str__(self):
+        return f"{self.user.email} - {self.project.name}"
