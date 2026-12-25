@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "AI: status", "type": "debugpy", "request": "launch", "module": "ai",
+      "args": ["status"], "console": "integratedTerminal" },
+    { "name": "AI: eval risk drafter (offline fake)", "type": "debugpy", "request": "launch",
+      "module": "ai", "args": ["eval", "risk_control_drafter", "--fake"],
+      "console": "integratedTerminal" },
+    { "name": "AI: eval all (offline fake)", "type": "debugpy", "request": "launch",
+      "module": "ai", "args": ["eval", "all", "--fake"], "console": "integratedTerminal" },
+    { "name": "AI: eval risk drafter (live Groq)", "type": "debugpy", "request": "launch",
+      "module": "ai", "args": ["eval", "risk_control_drafter"], "console": "integratedTerminal" },
+    { "name": "AI: run risk drafter on sample input (live Groq)", "type": "debugpy",
+      "request": "launch", "module": "ai",
+      "args": ["run", "risk_control_drafter", "--input", "samples/risk_control_drafter.json"],
+      "console": "integratedTerminal" }
+  ]
+}

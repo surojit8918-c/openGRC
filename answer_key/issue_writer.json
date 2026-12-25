@@ -1,0 +1,20 @@
+{
+  "fail-approval": {
+    "exception_samples": 3,
+    "sample_size": 25,
+    "severity": "High",
+    "reference": "CONDITION: 3 of 25 invoices sampled (12%) were paid without prior approval from the payables manager. For INV-10482 and INV-10601 the approval was dated after payment, and for INV-10517 no approval was found. CRITERIA: Invoices over 1,000 USD must be approved by the payables manager before the payment date. CAUSE: To be confirmed with Dana Whitfield EFFECT: Payments can be released that the business has not authorised, which increases the risk of paying incorrect or fictitious invoices. RECOMMENDATION: Block payment release in the payables system until an approval is recorded, and review the 3 exceptions to confirm the invoices were valid."
+  },
+  "fail-duplicate-block": {
+    "exception_samples": 2,
+    "sample_size": 40,
+    "severity": "Medium",
+    "reference": "CONDITION: 2 of 40 invoices sampled were accepted although the invoice number had already been paid to the same vendor: INV-20031 and INV-20077. CRITERIA: The payables system must reject an invoice number that has already been paid to the same vendor. CAUSE: The duplicate rule was switched off during a system upgrade in March 2026. EFFECT: Duplicate invoices can be paid twice, causing a direct cash loss to the company. RECOMMENDATION: Switch the duplicate rule back on, recover any duplicate payments from the 2 vendors, and add the rule to the upgrade checklist."
+  },
+  "fail-sod-report": {
+    "exception_samples": 1,
+    "sample_size": 2,
+    "severity": "Medium",
+    "reference": "CONDITION: 1 of 2 monthly reports sampled was not reviewed by the finance controller: the April report (SOD-2026-04) has no review sign-off. CRITERIA: The finance controller must review and sign the segregation of duties report within 10 days of month end. CAUSE: To be confirmed with Marcus Lee EFFECT: Cases where one person enters and approves invoices may go undetected for a month or more. RECOMMENDATION: Review the April report now and set a calendar reminder so each monthly report is signed within 10 days."
+  }
+}

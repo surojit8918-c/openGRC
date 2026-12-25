@@ -1,0 +1,36 @@
+{
+  "control_test_id": "fail-approval",
+  "control_title": "Manager approval before payment",
+  "control_description": "Invoices above 1,000 USD are approved by the payables manager before release.",
+  "control_owner": "Dana Whitfield",
+  "frequency": "Daily",
+  "risks": [
+    {
+      "title": "Invoice paid without approval",
+      "description": "An invoice is released for payment without the required manager approval."
+    }
+  ],
+  "attributes": [
+    "Approved by the payables manager before the payment date"
+  ],
+  "exceptions": [
+    {
+      "sample_ref": "INV-10482",
+      "attribute": "Approved by the payables manager before the payment date",
+      "note": "Approval dated 2026-03-09, after payment on 2026-03-06"
+    },
+    {
+      "sample_ref": "INV-10517",
+      "attribute": "Approved by the payables manager before the payment date",
+      "note": "No approval found"
+    },
+    {
+      "sample_ref": "INV-10601",
+      "attribute": "Approved by the payables manager before the payment date",
+      "note": "Approved 2026-04-20, payment released 2026-04-17"
+    }
+  ],
+  "population": "Invoices over 1,000 USD paid January to June 2026",
+  "sample_size": 25,
+  "known_cause": ""
+}

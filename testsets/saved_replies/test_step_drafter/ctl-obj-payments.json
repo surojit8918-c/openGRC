@@ -1,0 +1,13 @@
+{
+  "attributes": [
+    "The bank statement is reconciled to the payment run in the month after payment",
+    "The reconciliation is signed by the finance controller",
+    "Reconciling items older than 30 days are explained in writing"
+  ],
+  "evidence_to_request": [
+    "Bank statement",
+    "Signed reconciliation",
+    "Payment run report"
+  ],
+  "population_description": "Monthly bank reconciliations for January to June 2026."
+}

@@ -1,0 +1,16 @@
+{
+  "snap-ap-2026": {
+    "issue_refs": [
+      "ISS-1",
+      "ISS-2",
+      "ISS-3"
+    ],
+    "rating": "Needs improvement"
+  },
+  "snap-access-2026": {
+    "issue_refs": [
+      "ISS-1"
+    ],
+    "rating": "Needs improvement"
+  }
+}

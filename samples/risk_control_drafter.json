@@ -1,0 +1,7 @@
+{
+  "objective_id": "obj-invoice-processing",
+  "objective_title": "Invoice processing",
+  "process_description": "Vendors send invoices by email or portal. Payables clerks enter each invoice in the payables system and match it to the purchase order and goods receipt. The payables manager approves invoices above 1,000 USD. Approved invoices are released to the weekly payment run.",
+  "existing_risks": [],
+  "existing_controls": []
+}

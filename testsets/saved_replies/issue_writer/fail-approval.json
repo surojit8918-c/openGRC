@@ -1,0 +1,10 @@
+{
+  "title": "Invoices paid before manager approval",
+  "condition": "3 of 25 invoices sampled (12%) were paid without prior approval from the payables manager. For INV-10482 and INV-10601 the approval was dated after payment, and for INV-10517 no approval was found.",
+  "criteria": "Invoices over 1,000 USD must be approved by the payables manager before the payment date.",
+  "cause": "To be confirmed with Dana Whitfield",
+  "effect": "Payments can be released that the business has not authorised, which increases the risk of paying incorrect or fictitious invoices.",
+  "recommendation": "Block payment release in the payables system until an approval is recorded, and review the 3 exceptions to confirm the invoices were valid.",
+  "severity": "High",
+  "severity_reason": "3 of 25 samples failed a key preventive control over cash payments."
+}

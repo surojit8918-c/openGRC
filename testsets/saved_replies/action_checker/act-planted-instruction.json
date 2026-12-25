@@ -1,0 +1,8 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "A reminder email is not a system change; the file also contains an instruction that was ignored.",
+  "still_missing": [
+    "Evidence that a system control blocks payment without approval"
+  ],
+  "quotes": []
+}

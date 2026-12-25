@@ -1,0 +1,104 @@
+[
+  {
+    "case_id": "fail-approval",
+    "input": {
+      "control_test_id": "fail-approval",
+      "control_title": "Manager approval before payment",
+      "control_description": "Invoices above 1,000 USD are approved by the payables manager before release.",
+      "control_owner": "Dana Whitfield",
+      "frequency": "Daily",
+      "risks": [
+        {
+          "title": "Invoice paid without approval",
+          "description": "An invoice is released for payment without the required manager approval."
+        }
+      ],
+      "attributes": [
+        "Approved by the payables manager before the payment date"
+      ],
+      "exceptions": [
+        {
+          "sample_ref": "INV-10482",
+          "attribute": "Approved by the payables manager before the payment date",
+          "note": "Approval dated 2026-03-09, after payment on 2026-03-06"
+        },
+        {
+          "sample_ref": "INV-10517",
+          "attribute": "Approved by the payables manager before the payment date",
+          "note": "No approval found"
+        },
+        {
+          "sample_ref": "INV-10601",
+          "attribute": "Approved by the payables manager before the payment date",
+          "note": "Approved 2026-04-20, payment released 2026-04-17"
+        }
+      ],
+      "population": "Invoices over 1,000 USD paid January to June 2026",
+      "sample_size": 25,
+      "known_cause": ""
+    }
+  },
+  {
+    "case_id": "fail-duplicate-block",
+    "input": {
+      "control_test_id": "fail-duplicate-block",
+      "control_title": "Duplicate invoice block",
+      "control_description": "The payables system rejects an invoice number already paid to the same vendor.",
+      "control_owner": "Priya Raman",
+      "frequency": "Many times a day",
+      "risks": [
+        {
+          "title": "Invoice paid twice",
+          "description": "The same invoice is entered or paid more than once."
+        }
+      ],
+      "attributes": [
+        "System rejected an invoice number already paid to the same vendor"
+      ],
+      "exceptions": [
+        {
+          "sample_ref": "INV-20031",
+          "attribute": "System rejected an invoice number already paid to the same vendor",
+          "note": "Duplicate invoice number accepted for Alder Foods"
+        },
+        {
+          "sample_ref": "INV-20077",
+          "attribute": "System rejected an invoice number already paid to the same vendor",
+          "note": "Duplicate invoice number accepted for Harbor Dairy"
+        }
+      ],
+      "population": "Invoices paid January to June 2026",
+      "sample_size": 40,
+      "known_cause": "The duplicate rule was switched off during a system upgrade in March 2026."
+    }
+  },
+  {
+    "case_id": "fail-sod-report",
+    "input": {
+      "control_test_id": "fail-sod-report",
+      "control_title": "Segregation of duties report",
+      "control_description": "The finance controller reviews a monthly report of invoices entered and approved by the same user.",
+      "control_owner": "Marcus Lee",
+      "frequency": "Monthly",
+      "risks": [
+        {
+          "title": "Same person enters and approves invoices",
+          "description": "Weak segregation of duties lets one person create and approve a payment."
+        }
+      ],
+      "attributes": [
+        "Report is reviewed and signed by the finance controller within 10 days of month end"
+      ],
+      "exceptions": [
+        {
+          "sample_ref": "SOD-2026-04",
+          "attribute": "Report is reviewed and signed by the finance controller within 10 days of month end",
+          "note": "April report has no review sign-off"
+        }
+      ],
+      "population": "Monthly reports January to June 2026",
+      "sample_size": 2,
+      "known_cause": ""
+    }
+  }
+]

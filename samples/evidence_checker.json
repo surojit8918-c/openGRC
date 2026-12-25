@@ -1,0 +1,28 @@
+{
+  "sample_id": "ev-clean",
+  "sample_ref": "INV-10482",
+  "attributes": [
+    "Invoice is approved by a manager before payment",
+    "Invoice amount agrees to the purchase order",
+    "Approver's approval limit covers the invoice amount"
+  ],
+  "control_title": "Manager approval before payment",
+  "files": [
+    {
+      "name": "invoice.txt",
+      "text": "INVOICE INV-10482\nVendor: Alder Foods\nInvoice date: 2026-03-02\nPurchase order: PO-7731\nTotal due: USD 4,820.00\n"
+    },
+    {
+      "name": "purchase_order.txt",
+      "text": "PURCHASE ORDER PO-7731\nVendor: Alder Foods\nOrder date: 2026-02-20\nOrder total: USD 4,820.00\n"
+    },
+    {
+      "name": "payment_record.txt",
+      "text": "Payment of INV-10482 released on 2026-03-06. Amount USD 4,820.00.\n"
+    },
+    {
+      "name": "approval.eml",
+      "text": "From: M. Okafor <approver@kestrel.example>\nTo: payables@kestrel.example\nDate: 2026-03-04\nSubject: Approval of INV-10482\n\nI approve payment of INV-10482 for USD 4,820.00.\nApproval limit: USD 10,000.00\n"
+    }
+  ]
+}

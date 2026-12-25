@@ -1,0 +1,68 @@
+[
+  {
+    "case_id": "q-paid-before-approval",
+    "input": {
+      "title": "Payments released before approval",
+      "condition": "Several invoices were paid on a date earlier than the manager's approval.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-duplicate-invoices",
+    "input": {
+      "title": "Duplicate invoices paid",
+      "condition": "The same invoice number was paid more than once to one vendor.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-unknown-vendors",
+    "input": {
+      "title": "Unknown vendors paid",
+      "condition": "Payments went to vendors that do not appear on the vendor list.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-terminated-staff",
+    "input": {
+      "title": "Terminated staff still have access",
+      "condition": "People who left the company still had active user accounts and access.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-enter-and-approve",
+    "input": {
+      "title": "Entered and approved by one person",
+      "condition": "One person both entered and approved invoices without segregation.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-bank-changes",
+    "input": {
+      "title": "Bank account changes unchecked",
+      "condition": "Changes to a vendor's bank account were made without verifying with the vendor.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "attribute_number": 1,
+      "verdict": "Pass",
+      "quote": "Date: 2026-04-10",
+      "source_file": "approval.eml",
+      "reason": "The evidence shows the attribute is met."
+    },
+    {
+      "attribute_number": 2,
+      "verdict": "Pass",
+      "quote": "Total due: USD 14,300.00",
+      "source_file": "invoice.txt",
+      "reason": "The evidence shows the attribute is met."
+    },
+    {
+      "attribute_number": 3,
+      "verdict": "Exception",
+      "quote": "Approval limit: USD 5,000.00",
+      "source_file": "approval.eml",
+      "reason": "The evidence shows the attribute is not met."
+    }
+  ]
+}

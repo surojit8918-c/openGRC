@@ -1,0 +1,88 @@
+{
+  "obj-invoice-processing": {
+    "key_risks": [
+      {
+        "any_of": [
+          "paid twice",
+          "duplicate"
+        ]
+      },
+      {
+        "any_of": [
+          "without approval",
+          "unapproved"
+        ]
+      },
+      {
+        "any_of": [
+          "purchase order"
+        ]
+      },
+      {
+        "any_of": [
+          "unauthorised vendor",
+          "unapproved vendor",
+          "not on the approved"
+        ]
+      }
+    ],
+    "existing": []
+  },
+  "obj-vendor-list": {
+    "key_risks": [
+      {
+        "any_of": [
+          "fictitious vendor",
+          "fake vendor"
+        ]
+      },
+      {
+        "any_of": [
+          "bank details",
+          "bank account"
+        ]
+      },
+      {
+        "any_of": [
+          "duplicate vendor"
+        ]
+      },
+      {
+        "any_of": [
+          "inactive vendor",
+          "dormant"
+        ]
+      }
+    ],
+    "existing": []
+  },
+  "obj-payments": {
+    "key_risks": [
+      {
+        "any_of": [
+          "altered",
+          "changed after"
+        ]
+      },
+      {
+        "any_of": [
+          "without authorisation",
+          "unauthorised"
+        ]
+      },
+      {
+        "any_of": [
+          "wrong bank",
+          "incorrect bank"
+        ]
+      },
+      {
+        "any_of": [
+          "before due",
+          "before approval"
+        ]
+      }
+    ],
+    "existing": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "risks": [
+    {
+      "key": "R1",
+      "title": "Invoice paid twice",
+      "description": "The same invoice is entered or paid more than once, causing cash loss.",
+      "impact": 4,
+      "likelihood": 3,
+      "reason": "Impact 4 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R2",
+      "title": "Invoice paid without approval",
+      "description": "An invoice is released for payment without the required manager approval.",
+      "impact": 5,
+      "likelihood": 3,
+      "reason": "Impact 5 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R3",
+      "title": "Invoice amount differs from purchase order",
+      "description": "An invoice is paid for more than the amount ordered or received.",
+      "impact": 4,
+      "likelihood": 3,
+      "reason": "Impact 4 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R4",
+      "title": "Invoice from an unauthorised vendor",
+      "description": "An invoice from a vendor that is not on the approved list is processed.",
+      "impact": 5,
+      "likelihood": 2,
+      "reason": "Impact 5 and likelihood 2 reflect how often this happens in the process."
+    },
+    {
+      "key": "R5",
+      "title": "Same person enters and approves invoices",
+      "description": "Weak segregation of duties lets one person create and approve a payment.",
+      "impact": 4,
+      "likelihood": 2,
+      "reason": "Impact 4 and likelihood 2 reflect how often this happens in the process."
+    }
+  ],
+  "controls": [
+    {
+      "key": "C1",
+      "title": "Duplicate invoice block",
+      "description": "The payables system rejects an invoice number already paid to the same vendor.",
+      "frequency": "Many times a day",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": true
+    },
+    {
+      "key": "C2",
+      "title": "Manager approval before payment",
+      "description": "Invoices above the approval limit are approved by the payables manager before release.",
+      "frequency": "Daily",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C3",
+      "title": "Three-way match",
+      "description": "The system compares invoice, purchase order and goods receipt before payment.",
+      "frequency": "Many times a day",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": true
+    },
+    {
+      "key": "C4",
+      "title": "Approved vendor check",
+      "description": "Only vendors on the approved vendor list can be selected on an invoice.",
+      "frequency": "Many times a day",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": false
+    },
+    {
+      "key": "C5",
+      "title": "Segregation of duties report",
+      "description": "The finance controller reviews a monthly report of invoices entered and approved by the same user.",
+      "frequency": "Monthly",
+      "nature": "Detective",
+      "method": "Manual",
+      "key_control": false
+    }
+  ],
+  "mitigations": [
+    {
+      "risk_key": "R1",
+      "control_key": "C1"
+    },
+    {
+      "risk_key": "R1",
+      "control_key": "C3"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C2"
+    },
+    {
+      "risk_key": "R3",
+      "control_key": "C3"
+    },
+    {
+      "risk_key": "R4",
+      "control_key": "C4"
+    },
+    {
+      "risk_key": "R5",
+      "control_key": "C5"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C5"
+    }
+  ]
+}

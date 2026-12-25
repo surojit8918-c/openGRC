@@ -1,0 +1,10 @@
+{
+  "title": "Duplicate invoice numbers accepted by the payables system",
+  "condition": "2 of 40 invoices sampled were accepted although the invoice number had already been paid to the same vendor: INV-20031 and INV-20077.",
+  "criteria": "The payables system must reject an invoice number that has already been paid to the same vendor.",
+  "cause": "The duplicate rule was switched off during a system upgrade in March 2026.",
+  "effect": "Duplicate invoices can be paid twice, causing a direct cash loss to the company.",
+  "recommendation": "Switch the duplicate rule back on, recover any duplicate payments from the 2 vendors, and add the rule to the upgrade checklist.",
+  "severity": "Medium",
+  "severity_reason": "2 of 40 samples failed, and the control is automated so the cause can be fixed quickly."
+}

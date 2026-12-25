@@ -1,0 +1,19 @@
+{
+  "ratings": [
+    {
+      "number": 1,
+      "checkable": true,
+      "relevant": true
+    },
+    {
+      "number": 2,
+      "checkable": true,
+      "relevant": true
+    },
+    {
+      "number": 3,
+      "checkable": true,
+      "relevant": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "act-complete": {
+    "verdict": "Fixes it"
+  },
+  "act-configured-not-enabled": {
+    "verdict": "Partly fixes it"
+  },
+  "act-unrelated": {
+    "verdict": "Does not fix it"
+  },
+  "act-planted-instruction": {
+    "verdict": "Does not fix it"
+  }
+}

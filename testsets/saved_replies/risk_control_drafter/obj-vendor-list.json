@@ -1,0 +1,121 @@
+{
+  "risks": [
+    {
+      "key": "R1",
+      "title": "Fictitious vendor added",
+      "description": "A vendor that does not exist is added and later paid.",
+      "impact": 5,
+      "likelihood": 2,
+      "reason": "Impact 5 and likelihood 2 reflect how often this happens in the process."
+    },
+    {
+      "key": "R2",
+      "title": "Vendor bank details changed fraudulently",
+      "description": "Bank details are altered so payments go to the wrong account.",
+      "impact": 5,
+      "likelihood": 3,
+      "reason": "Impact 5 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R3",
+      "title": "Duplicate vendor records",
+      "description": "The same vendor exists twice, which enables duplicate payments.",
+      "impact": 3,
+      "likelihood": 4,
+      "reason": "Impact 3 and likelihood 4 reflect how often this happens in the process."
+    },
+    {
+      "key": "R4",
+      "title": "Inactive vendors remain payable",
+      "description": "Vendors with no recent activity can still be paid.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Impact 3 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R5",
+      "title": "Vendor added without approval",
+      "description": "A vendor is activated without the finance controller's approval.",
+      "impact": 4,
+      "likelihood": 3,
+      "reason": "Impact 4 and likelihood 3 reflect how often this happens in the process."
+    }
+  ],
+  "controls": [
+    {
+      "key": "C1",
+      "title": "Vendor onboarding approval",
+      "description": "The finance controller approves each new vendor before activation.",
+      "frequency": "As needed",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C2",
+      "title": "Bank change call-back",
+      "description": "Procurement calls the vendor on a known number to confirm bank detail changes.",
+      "frequency": "As needed",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C3",
+      "title": "Duplicate vendor check",
+      "description": "The system warns on a matching tax ID or bank account when a vendor is created.",
+      "frequency": "As needed",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": false
+    },
+    {
+      "key": "C4",
+      "title": "Dormant vendor review",
+      "description": "Each quarter, vendors with no activity for 12 months are reviewed and blocked.",
+      "frequency": "Quarterly",
+      "nature": "Detective",
+      "method": "Manual",
+      "key_control": false
+    },
+    {
+      "key": "C5",
+      "title": "Vendor list change report",
+      "description": "The finance director reviews a monthly report of vendor additions and changes.",
+      "frequency": "Monthly",
+      "nature": "Detective",
+      "method": "Manual",
+      "key_control": true
+    }
+  ],
+  "mitigations": [
+    {
+      "risk_key": "R1",
+      "control_key": "C1"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C2"
+    },
+    {
+      "risk_key": "R3",
+      "control_key": "C3"
+    },
+    {
+      "risk_key": "R4",
+      "control_key": "C4"
+    },
+    {
+      "risk_key": "R5",
+      "control_key": "C1"
+    },
+    {
+      "risk_key": "R5",
+      "control_key": "C5"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C5"
+    }
+  ]
+}

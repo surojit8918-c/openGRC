@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "The workflow is configured but the file says it is not enabled.",
+  "still_missing": [
+    "Evidence that the workflow is enabled and blocks release without approval"
+  ],
+  "quotes": [
+    {
+      "source_file": "workflow_config.txt",
+      "quote": "Workflow AP-Approval status: CONFIGURED, not yet enabled."
+    }
+  ]
+}

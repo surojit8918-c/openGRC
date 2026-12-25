@@ -1,0 +1,13 @@
+{
+  "attributes": [
+    "Invoice is approved by the payables manager before the payment date",
+    "Approver name and approval date are recorded on the approval evidence",
+    "Approved amount agrees to the invoice amount"
+  ],
+  "evidence_to_request": [
+    "Approval email or workflow record",
+    "Invoice",
+    "Payment record with payment date"
+  ],
+  "population_description": "Invoices over 1,000 USD paid January to June 2026."
+}

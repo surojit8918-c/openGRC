@@ -1,0 +1,15 @@
+{
+  "control_id": "ctl-obj-invoice-processing",
+  "title": "Duplicate invoice block",
+  "description": "The payables system rejects an invoice number already paid to the same vendor.",
+  "frequency": "Many times a day",
+  "nature": "Preventive",
+  "method": "Automated",
+  "owner_name": "Business owner",
+  "risks": [
+    {
+      "title": "Invoice paid twice",
+      "description": "The same invoice is entered or paid more than once, causing cash loss."
+    }
+  ]
+}

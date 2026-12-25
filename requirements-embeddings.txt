@@ -1,0 +1,3 @@
+# Optional: real local embeddings for "Similar past issues" (downloads PyTorch, about 2 GB).
+# Without it the module falls back to an offline hashing embedder for dev and tests.
+sentence-transformers>=3

@@ -1,0 +1,86 @@
+[
+  {
+    "issue_id": "P1",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Invoices paid before manager approval",
+    "condition": "In 9 of 25 invoices tested the payment was released before the manager approved the invoice."
+  },
+  {
+    "issue_id": "P2",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Duplicate payments made to vendors",
+    "condition": "The same invoice number was paid twice to the same vendor in 4 of 40 payments tested."
+  },
+  {
+    "issue_id": "P3",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Payments to vendors not on the approved vendor list",
+    "condition": "5 payments were made to vendors missing from the vendor master list."
+  },
+  {
+    "issue_id": "P4",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Leavers keep active system access",
+    "condition": "3 employees remained active in the payables system after their leaving date."
+  },
+  {
+    "issue_id": "P5",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Purchase orders split to avoid approval limit",
+    "condition": "Orders to one vendor on the same day were split below the approval limit."
+  },
+  {
+    "issue_id": "P6",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Same user entered and approved invoices",
+    "condition": "Invoices were entered and approved by the same person in 6 of 25 samples."
+  },
+  {
+    "issue_id": "P7",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Vendor bank detail changes not verified",
+    "condition": "Bank detail changes were made without a call-back to the vendor."
+  },
+  {
+    "issue_id": "P8",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Bank reconciliation not performed on time",
+    "condition": "Monthly bank reconciliations were completed more than 30 days late."
+  },
+  {
+    "issue_id": "P9",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Privileged access not reviewed",
+    "condition": "The quarterly review of administrator accounts was not completed."
+  },
+  {
+    "issue_id": "P10",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Goods receipt missing for invoices",
+    "condition": "Invoices were paid without a goods receipt record in 3 of 25 samples."
+  },
+  {
+    "issue_id": "P11",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Credit notes not applied",
+    "condition": "Vendor credit notes were not netted against later payments."
+  },
+  {
+    "issue_id": "P12",
+    "organization_id": "kestrel",
+    "project_id": "ap-2025",
+    "title": "Inactive vendors still payable",
+    "condition": "Vendors with no activity for 12 months were still active."
+  }
+]

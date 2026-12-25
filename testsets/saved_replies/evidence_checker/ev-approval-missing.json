@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "attribute_number": 1,
+      "verdict": "Can't tell",
+      "quote": "",
+      "source_file": "",
+      "reason": "No approval file was submitted, so this cannot be confirmed."
+    },
+    {
+      "attribute_number": 2,
+      "verdict": "Pass",
+      "quote": "Total due: USD 2,750.00",
+      "source_file": "invoice.txt",
+      "reason": "The evidence shows the attribute is met."
+    },
+    {
+      "attribute_number": 3,
+      "verdict": "Can't tell",
+      "quote": "",
+      "source_file": "",
+      "reason": "No approval file was submitted, so this cannot be confirmed."
+    }
+  ]
+}

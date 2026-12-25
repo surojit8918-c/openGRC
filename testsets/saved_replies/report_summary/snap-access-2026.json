@@ -1,0 +1,46 @@
+{
+  "sentences": [
+    {
+      "text": "The audit covered the user access review for 2026, with a focus on joiners, leavers and privileged access.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit tested 4 controls using 60 samples and recorded 2 exceptions; 3 controls were effective and 1 was ineffective.",
+      "issue_refs": []
+    },
+    {
+      "text": "Issue ISS-1 is rated Medium and remains open: 2 leavers stayed active in the system after their leaving date, which creates a risk of unauthorised access to company data.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "No actions are overdue at the date of this report.",
+      "issue_refs": []
+    },
+    {
+      "text": "In total, 1 issue was raised and it is still open.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "Controls over joiners and privileged access operated as designed in the samples tested, and no exceptions were found in those areas.",
+      "issue_refs": []
+    },
+    {
+      "text": "Management should remove access for all leavers immediately, agree a clear owner for the leaver process, and confirm that the monthly access report is reviewed on time.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit team will re-test the leaver control once the open issue has been closed, to confirm that the fix works in practice.",
+      "issue_refs": []
+    },
+    {
+      "text": "Overall the control environment is largely sound, but the leaver control needs to be strengthened before the next review cycle.",
+      "issue_refs": []
+    }
+  ],
+  "overall_rating": "Needs improvement",
+  "rating_reason": "1 of the 4 controls tested was ineffective and the related issue is still open."
+}

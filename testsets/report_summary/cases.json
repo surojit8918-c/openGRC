@@ -1,0 +1,70 @@
+[
+  {
+    "case_id": "snap-ap-2026",
+    "input": {
+      "project_id": "snap-ap-2026",
+      "project_name": "Accounts payable audit 2026",
+      "scope": "Accounts payable process for January to June 2026: vendor setup, purchasing, invoice processing and payments.",
+      "tests_total": 6,
+      "tests_effective": 4,
+      "tests_ineffective": 2,
+      "samples_tested": 118,
+      "sample_exceptions": 9,
+      "issues": [
+        {
+          "ref": "ISS-1",
+          "title": "Invoices paid before approval",
+          "severity": "High",
+          "status": "Open",
+          "condition": "7 payments were released before manager approval."
+        },
+        {
+          "ref": "ISS-2",
+          "title": "Duplicate payments to vendors",
+          "severity": "Medium",
+          "status": "Open",
+          "condition": "6 duplicate payments were made."
+        },
+        {
+          "ref": "ISS-3",
+          "title": "Vendor list change report not reviewed",
+          "severity": "Low",
+          "status": "Closed",
+          "condition": "The monthly vendor list change report was not reviewed in one month."
+        }
+      ],
+      "overdue_actions": [
+        {
+          "ref": "ACT-2",
+          "title": "Enable approval workflow",
+          "owner": "Dana Whitfield",
+          "due_date": "2026-09-30",
+          "issue_ref": "ISS-1"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "snap-access-2026",
+    "input": {
+      "project_id": "snap-access-2026",
+      "project_name": "User access review 2026",
+      "scope": "User access review for 2026 covering joiners, leavers and privileged access.",
+      "tests_total": 4,
+      "tests_effective": 3,
+      "tests_ineffective": 1,
+      "samples_tested": 60,
+      "sample_exceptions": 2,
+      "issues": [
+        {
+          "ref": "ISS-1",
+          "title": "Leavers keep system access",
+          "severity": "Medium",
+          "status": "Open",
+          "condition": "2 leavers remained active in the system after their leaving date."
+        }
+      ],
+      "overdue_actions": []
+    }
+  }
+]

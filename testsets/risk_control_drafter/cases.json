@@ -1,0 +1,32 @@
+[
+  {
+    "case_id": "obj-invoice-processing",
+    "input": {
+      "objective_id": "obj-invoice-processing",
+      "objective_title": "Invoice processing",
+      "process_description": "Vendors send invoices by email or portal. Payables clerks enter each invoice in the payables system and match it to the purchase order and goods receipt. The payables manager approves invoices above 1,000 USD. Approved invoices are released to the weekly payment run.",
+      "existing_risks": [],
+      "existing_controls": []
+    }
+  },
+  {
+    "case_id": "obj-vendor-list",
+    "input": {
+      "objective_id": "obj-vendor-list",
+      "objective_title": "Vendor list",
+      "process_description": "Procurement requests a new vendor by form. The procurement lead checks tax and bank details and the finance controller approves. The vendor is added to the vendor list. Bank detail changes need a call back to the vendor.",
+      "existing_risks": [],
+      "existing_controls": []
+    }
+  },
+  {
+    "case_id": "obj-payments",
+    "input": {
+      "objective_id": "obj-payments",
+      "objective_title": "Payments",
+      "process_description": "The weekly payment run is prepared by a payables clerk from approved invoices. The payables manager reviews the payment file and the finance director releases it in the bank portal using two-step authorisation. The bank file is archived.",
+      "existing_risks": [],
+      "existing_controls": []
+    }
+  }
+]

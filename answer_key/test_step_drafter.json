@@ -1,0 +1,31 @@
+{
+  "ctl-obj-invoice-processing": {
+    "must_have": [
+      {
+        "any_of": [
+          "before payment",
+          "before the payment"
+        ]
+      }
+    ]
+  },
+  "ctl-obj-vendor-list": {
+    "must_have": [
+      {
+        "any_of": [
+          "call-back",
+          "call back"
+        ]
+      }
+    ]
+  },
+  "ctl-obj-payments": {
+    "must_have": [
+      {
+        "any_of": [
+          "reconcil"
+        ]
+      }
+    ]
+  }
+}

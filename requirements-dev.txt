@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+ruff>=0.6
+pdfplumber>=0.11  # tools/import_de_evidence.py

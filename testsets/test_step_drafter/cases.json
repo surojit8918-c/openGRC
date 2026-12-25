@@ -1,0 +1,56 @@
+[
+  {
+    "case_id": "ctl-obj-invoice-processing",
+    "input": {
+      "control_id": "ctl-obj-invoice-processing",
+      "title": "Duplicate invoice block",
+      "description": "The payables system rejects an invoice number already paid to the same vendor.",
+      "frequency": "Many times a day",
+      "nature": "Preventive",
+      "method": "Automated",
+      "owner_name": "Business owner",
+      "risks": [
+        {
+          "title": "Invoice paid twice",
+          "description": "The same invoice is entered or paid more than once, causing cash loss."
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "ctl-obj-vendor-list",
+    "input": {
+      "control_id": "ctl-obj-vendor-list",
+      "title": "Bank change call-back",
+      "description": "Procurement calls the vendor on a known number to confirm bank detail changes.",
+      "frequency": "As needed",
+      "nature": "Preventive",
+      "method": "Manual",
+      "owner_name": "Business owner",
+      "risks": [
+        {
+          "title": "Vendor bank details changed fraudulently",
+          "description": "Bank details are altered so payments go to the wrong account."
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "ctl-obj-payments",
+    "input": {
+      "control_id": "ctl-obj-payments",
+      "title": "Bank reconciliation",
+      "description": "The controller reconciles bank statements to the payment run each month.",
+      "frequency": "Monthly",
+      "nature": "Detective",
+      "method": "Manual",
+      "owner_name": "Business owner",
+      "risks": [
+        {
+          "title": "Payment run not reconciled to the bank",
+          "description": "Differences between the run and the bank are not found."
+        }
+      ]
+    }
+  }
+]

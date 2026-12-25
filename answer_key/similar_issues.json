@@ -1,0 +1,20 @@
+{
+  "q-paid-before-approval": {
+    "expected_issue_id": "P1"
+  },
+  "q-duplicate-invoices": {
+    "expected_issue_id": "P2"
+  },
+  "q-unknown-vendors": {
+    "expected_issue_id": "P3"
+  },
+  "q-terminated-staff": {
+    "expected_issue_id": "P4"
+  },
+  "q-enter-and-approve": {
+    "expected_issue_id": "P6"
+  },
+  "q-bank-changes": {
+    "expected_issue_id": "P7"
+  }
+}
