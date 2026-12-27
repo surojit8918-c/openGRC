@@ -5,6 +5,15 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from projects.validators import (
+    get_default_labels,
+    get_default_rating_scale,
+    get_default_rounds,
+    validate_labels,
+    validate_rating_scale,
+    validate_rounds,
+    validate_custom_fields,
+)
 
 
 class ProjectType(models.Model):
@@ -28,12 +37,26 @@ class ProjectType(models.Model):
     description = models.TextField(blank=True)
 
     # Configurable project metadata
-    labels = models.JSONField(default=dict, blank=True)
-    rating_scale = models.JSONField(default=dict, blank=True)
-    rounds = models.JSONField(default=list, blank=True)
+    labels = models.JSONField(default=get_default_labels, blank=True)
+    rating_scale = models.JSONField(default=get_default_rating_scale, blank=True)
+    rounds = models.JSONField(default=get_default_rounds, blank=True)
     custom_fields = models.JSONField(default=list, blank=True)
 
     is_active = models.BooleanField(default=True)
+    is_archived = models.BooleanField(default=False)
+
+    archived_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    archived_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="archived_project_types",
+    )
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -66,6 +89,13 @@ class ProjectType(models.Model):
     def __str__(self):
         return f"{self.organization.name} - {self.name}"
 
+    def clean(self):
+        super().clean()
+
+        validate_labels(self.labels)
+        validate_rating_scale(self.rating_scale)
+        validate_rounds(self.rounds)
+        validate_custom_fields(self.custom_fields)
 
 class Project(models.Model):
     """

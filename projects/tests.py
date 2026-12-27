@@ -2,11 +2,19 @@
 from django.db import IntegrityError, transaction
 
 
+import copy
 
+from projects.validators import (
+    DEFAULT_RATING_SCALE,
+    validate_rating_scale,
+    validate_labels,
+    validate_custom_fields,
+    validate_rounds,
+)
 from projects.models import Project, ProjectMembership, ProjectType
 
 
-from django.core.exceptions import PermissionDenied, ValidationError
+
 from django.test import TestCase
 
 from accounts.models import Membership, Organization, User
@@ -19,10 +27,16 @@ from django.core.exceptions import PermissionDenied, ValidationError
 
 from projects.services import (
     create_project,
+    create_project_type,
+    update_project_type,
+    list_project_types,
+    activate_project_type,
+    deactivate_project_type,
     assign_user_to_project,
     remove_user_from_project,
+    archive_project_type,
+    restore_project_type,
 )
-
 
 class ProjectModelTests(TestCase):
     def setUp(self):
@@ -297,6 +311,18 @@ class CreateProjectServiceTests(TestCase):
                 actor=self.admin,
                 project_type=self.project_type,
                 name="Inactive Type Project",
+            )
+
+    def test_archived_project_type_cannot_be_used(self):
+        self.project_type.is_archived = True
+        self.project_type.save(update_fields=["is_archived"])
+
+        with self.assertRaises(ValidationError):
+            create_project(
+                organization=self.organization,
+                actor=self.admin,
+                project_type=self.project_type,
+                name="Archived Type Project",
             )
 
     def test_project_type_from_another_org_is_rejected(self):
@@ -574,4 +600,1545 @@ class RemoveUserFromProjectTests(TestCase):
                 project=self.project,
                 actor=self.admin,
                 user=self.target_user,
+            )
+
+
+class CreateProjectTypeServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="ProjectType Test Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="ptadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+    def test_admin_can_create_project_type(self):
+        project_type = create_project_type(
+            organization=self.organization,
+            actor=self.admin,
+            name="Vendor Risk Assessment",
+            description="Assess vendor risks.",
+        )
+
+        self.assertEqual(project_type.name, "Vendor Risk Assessment")
+        self.assertEqual(project_type.created_by, self.admin)
+        self.assertEqual(project_type.updated_by, self.admin)
+        self.assertEqual(project_type.organization, self.organization)
+
+    def test_project_manager_can_create_project_type(self):
+        manager = User.objects.create_user(
+            email="ptmanager@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        project_type = create_project_type(
+            organization=self.organization,
+            actor=manager,
+            name="Manager Audit",
+        )
+
+        self.assertEqual(project_type.created_by, manager)
+
+    def test_auditor_cannot_create_project_type(self):
+        auditor = User.objects.create_user(
+            email="ptauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            create_project_type(
+                organization=self.organization,
+                actor=auditor,
+                name="Unauthorized Type",
+            )
+
+    def test_viewer_cannot_create_project_type(self):
+        viewer = User.objects.create_user(
+            email="ptviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            create_project_type(
+                organization=self.organization,
+                actor=viewer,
+                name="Viewer Type",
+            )
+
+    def test_non_member_cannot_create_project_type(self):
+        outsider = User.objects.create_user(
+            email="ptoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            create_project_type(
+                organization=self.organization,
+                actor=outsider,
+                name="Outside Type",
+            )
+
+    def test_blank_name_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            create_project_type(
+                organization=self.organization,
+                actor=self.admin,
+                name="   ",
+            )
+
+    def test_duplicate_name_in_same_org_is_rejected(self):
+        create_project_type(
+            organization=self.organization,
+            actor=self.admin,
+            name="Internal Audit",
+        )
+
+        with self.assertRaises(ValidationError):
+            create_project_type(
+                organization=self.organization,
+                actor=self.admin,
+                name="Internal Audit",
+            )
+
+    def test_same_name_allowed_in_different_org(self):
+        another_org = Organization.objects.create(
+            name="Another ProjectType Organization"
+        )
+
+        another_admin = User.objects.create_user(
+            email="anotherptadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=another_admin,
+            organization=another_org,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        first_type = create_project_type(
+            organization=self.organization,
+            actor=self.admin,
+            name="Internal Audit",
+        )
+
+        second_type = create_project_type(
+            organization=another_org,
+            actor=another_admin,
+            name="Internal Audit",
+        )
+
+        self.assertNotEqual(first_type.organization, second_type.organization)
+
+
+class UpdateProjectTypeServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="Update ProjectType Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="updateadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.project_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Internal Audit",
+            description="Original description",
+        )
+
+    def test_admin_can_update_project_type(self):
+        updated = update_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+            name="Vendor Risk Assessment",
+            description="Updated description",
+        )
+
+        self.assertEqual(updated.name, "Vendor Risk Assessment")
+        self.assertEqual(updated.description, "Updated description")
+        self.assertEqual(updated.updated_by, self.admin)
+
+    def test_project_manager_can_update_project_type(self):
+        manager = User.objects.create_user(
+            email="updatemanager@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        updated = update_project_type(
+            project_type=self.project_type,
+            actor=manager,
+            name="Manager Updated Type",
+        )
+
+        self.assertEqual(updated.name, "Manager Updated Type")
+
+    def test_auditor_cannot_update_project_type(self):
+        auditor = User.objects.create_user(
+            email="updateauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            update_project_type(
+                project_type=self.project_type,
+                actor=auditor,
+                name="Unauthorized Update",
+            )
+
+    def test_viewer_cannot_update_project_type(self):
+        viewer = User.objects.create_user(
+            email="updateviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            update_project_type(
+                project_type=self.project_type,
+                actor=viewer,
+                name="Unauthorized Update",
+            )
+
+    def test_non_member_cannot_update_project_type(self):
+        outsider = User.objects.create_user(
+            email="updateoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            update_project_type(
+                project_type=self.project_type,
+                actor=outsider,
+                name="Unauthorized Update",
+            )
+
+    def test_blank_name_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            update_project_type(
+                project_type=self.project_type,
+                actor=self.admin,
+                name="   ",
+            )
+
+    def test_duplicate_name_update_is_rejected(self):
+        ProjectType.objects.create(
+            organization=self.organization,
+            name="Vendor Audit",
+        )
+
+        with self.assertRaises(ValidationError):
+            update_project_type(
+                project_type=self.project_type,
+                actor=self.admin,
+                name="Vendor Audit",
+            )
+
+    def test_json_configuration_fields_can_be_updated(self):
+        updated_labels = {
+            "project": "Engagement",
+            "objective": "Objective",
+            "risk": "Risk Level",
+            "control": "Control",
+            "control_test": "Control Test",
+            "issue": "Finding",
+            "action": "Remediation",
+        }
+
+        updated_rating_scale = [
+            {
+                "key": "low",
+                "label": "Minor",
+                "color_class": "success",
+                "min_score": 1,
+                "max_score": 4,
+            },
+            {
+                "key": "medium",
+                "label": "Moderate",
+                "color_class": "info",
+                "min_score": 5,
+                "max_score": 9,
+            },
+            {
+                "key": "high",
+                "label": "Major",
+                "color_class": "warning",
+                "min_score": 10,
+                "max_score": 14,
+            },
+            {
+                "key": "critical",
+                "label": "Severe",
+                "color_class": "danger",
+                "min_score": 15,
+                "max_score": 25,
+            },
+        ]
+
+        updated_rounds = [
+            {
+                "key": "round_1",
+                "name": "Initial Testing",
+            },
+            {
+                "key": "round_2",
+                "name": "Final Testing",
+            },
+        ]
+
+        updated_custom_fields = [
+            {
+                "name": "vendor_code",
+                "label": "Vendor Code",
+                "type": "text",
+                "required": True,
+                "default": None,
+                "validation_rules": {},
+                "display_order": 1,
+            }
+        ]
+
+        updated = update_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+            labels=updated_labels,
+            rating_scale=updated_rating_scale,
+            rounds=updated_rounds,
+            custom_fields=updated_custom_fields,
+        )
+
+        self.assertEqual(updated.labels, updated_labels)
+        self.assertEqual(updated.rating_scale, updated_rating_scale)
+        self.assertEqual(updated.rounds, updated_rounds)
+        self.assertEqual(updated.custom_fields, updated_custom_fields)
+
+
+class ListProjectTypesServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="List ProjectType Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="listadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.active_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Internal Audit",
+            is_active=True,
+        )
+
+        self.inactive_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Old Compliance",
+            is_active=False,
+        )
+
+    def test_admin_sees_only_active_types_by_default(self):
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+        )
+
+        self.assertEqual(list(result), [self.active_type])
+
+    def test_admin_can_include_inactive_types(self):
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+            include_inactive=True,
+        )
+
+        self.assertEqual(
+            set(result),
+            {self.active_type, self.inactive_type},
+        )
+
+    def test_project_manager_can_include_inactive_types(self):
+        manager = User.objects.create_user(
+            email="listmanager@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=manager,
+            include_inactive=True,
+        )
+
+        self.assertEqual(result.count(), 2)
+
+    def test_auditor_sees_only_active_types(self):
+        auditor = User.objects.create_user(
+            email="listauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=auditor,
+        )
+
+        self.assertEqual(list(result), [self.active_type])
+
+    def test_viewer_sees_only_active_types(self):
+        viewer = User.objects.create_user(
+            email="listviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=viewer,
+        )
+
+        self.assertEqual(list(result), [self.active_type])
+
+    def test_auditor_cannot_include_inactive_types(self):
+        auditor = User.objects.create_user(
+            email="listblocked@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            list_project_types(
+                organization=self.organization,
+                actor=auditor,
+                include_inactive=True,
+            )
+
+    def test_non_member_cannot_list_project_types(self):
+        outsider = User.objects.create_user(
+            email="listoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            list_project_types(
+                organization=self.organization,
+                actor=outsider,
+            )
+
+    def test_other_organization_types_are_not_returned(self):
+        another_org = Organization.objects.create(
+            name="Another List Organization"
+        )
+
+        ProjectType.objects.create(
+            organization=another_org,
+            name="External Audit",
+        )
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+            include_inactive=True,
+        )
+
+        self.assertEqual(result.count(), 2)
+
+        for project_type in result:
+            self.assertEqual(
+                project_type.organization,
+                self.organization,
+            )
+
+    def test_archived_types_are_hidden_by_default(self):
+        self.active_type.is_archived = True
+        self.active_type.save(update_fields=["is_archived"])
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+        )
+
+        self.assertEqual(list(result), [])
+
+    def test_admin_can_include_archived_types(self):
+        self.active_type.is_archived = True
+        self.active_type.save(update_fields=["is_archived"])
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+            include_archived=True,
+        )
+
+        self.assertIn(self.active_type, result)
+        self.assertNotIn(self.inactive_type, result)
+
+    def test_admin_can_include_inactive_and_archived_types(self):
+        self.active_type.is_archived = True
+        self.active_type.save(update_fields=["is_archived"])
+
+        result = list_project_types(
+            organization=self.organization,
+            actor=self.admin,
+            include_inactive=True,
+            include_archived=True,
+        )
+
+        self.assertEqual(result.count(), 2)
+
+    def test_auditor_cannot_include_archived_types(self):
+        auditor = User.objects.create_user(
+            email="archiveblocked@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            list_project_types(
+                organization=self.organization,
+                actor=auditor,
+                include_archived=True,
+            )
+
+
+class ActivateProjectTypeServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="Activate ProjectType Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="activateadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.project_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Old Audit",
+            is_active=False,
+        )
+
+    def test_admin_can_activate_project_type(self):
+        updated = activate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertTrue(updated.is_active)
+        self.assertEqual(updated.updated_by, self.admin)
+
+    def test_project_manager_can_activate_project_type(self):
+        manager = User.objects.create_user(
+            email="activatemanager@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        updated = activate_project_type(
+            project_type=self.project_type,
+            actor=manager,
+        )
+
+        self.assertTrue(updated.is_active)
+        self.assertEqual(updated.updated_by, manager)
+
+    def test_auditor_cannot_activate_project_type(self):
+        auditor = User.objects.create_user(
+            email="activateauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            activate_project_type(
+                project_type=self.project_type,
+                actor=auditor,
+            )
+
+    def test_viewer_cannot_activate_project_type(self):
+        viewer = User.objects.create_user(
+            email="activateviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            activate_project_type(
+                project_type=self.project_type,
+                actor=viewer,
+            )
+
+    def test_non_member_cannot_activate_project_type(self):
+        outsider = User.objects.create_user(
+            email="activateoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            activate_project_type(
+                project_type=self.project_type,
+                actor=outsider,
+            )
+
+    def test_already_active_type_remains_active(self):
+        self.project_type.is_active = True
+        self.project_type.save(update_fields=["is_active"])
+
+        original_updated_by = self.project_type.updated_by
+
+        updated = activate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertTrue(updated.is_active)
+        self.assertEqual(updated.updated_by, original_updated_by)
+
+    def test_activation_does_not_change_project_type_name(self):
+        updated = activate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertEqual(updated.name, "Old Audit")
+
+    def test_other_organization_admin_cannot_activate_type(self):
+        another_org = Organization.objects.create(
+            name="Another Activate Organization"
+        )
+
+        another_admin = User.objects.create_user(
+            email="anotheractivateadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=another_admin,
+            organization=another_org,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            activate_project_type(
+                project_type=self.project_type,
+                actor=another_admin,
+            )
+
+
+class DeactivateProjectTypeServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="Deactivate ProjectType Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="deactivateadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.project_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Internal Audit",
+            is_active=True,
+        )
+
+    def test_admin_can_deactivate_project_type(self):
+        updated = deactivate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertFalse(updated.is_active)
+        self.assertEqual(updated.updated_by, self.admin)
+
+    def test_project_manager_can_deactivate_project_type(self):
+        manager = User.objects.create_user(
+            email="deactivatemanager@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        updated = deactivate_project_type(
+            project_type=self.project_type,
+            actor=manager,
+        )
+
+        self.assertFalse(updated.is_active)
+        self.assertEqual(updated.updated_by, manager)
+
+    def test_auditor_cannot_deactivate_project_type(self):
+        auditor = User.objects.create_user(
+            email="deactivateauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            deactivate_project_type(
+                project_type=self.project_type,
+                actor=auditor,
+            )
+
+    def test_viewer_cannot_deactivate_project_type(self):
+        viewer = User.objects.create_user(
+            email="deactivateviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            deactivate_project_type(
+                project_type=self.project_type,
+                actor=viewer,
+            )
+
+    def test_non_member_cannot_deactivate_project_type(self):
+        outsider = User.objects.create_user(
+            email="deactivateoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            deactivate_project_type(
+                project_type=self.project_type,
+                actor=outsider,
+            )
+
+    def test_already_inactive_type_remains_inactive(self):
+        self.project_type.is_active = False
+        self.project_type.save(update_fields=["is_active"])
+
+        original_updated_by = self.project_type.updated_by
+
+        updated = deactivate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertFalse(updated.is_active)
+        self.assertEqual(updated.updated_by, original_updated_by)
+
+    def test_deactivation_does_not_change_project_type_name(self):
+        updated = deactivate_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertEqual(updated.name, "Internal Audit")
+
+    def test_other_organization_admin_cannot_deactivate_type(self):
+        another_org = Organization.objects.create(
+            name="Another Deactivate Organization"
+        )
+
+        another_admin = User.objects.create_user(
+            email="anotherdeactivateadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=another_admin,
+            organization=another_org,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            deactivate_project_type(
+                project_type=self.project_type,
+                actor=another_admin,
+            )
+
+class RatingScaleValidatorTests(TestCase):
+
+    def setUp(self):
+        self.rating_scale = copy.deepcopy(DEFAULT_RATING_SCALE)
+
+    def test_accepts_default_rating_scale(self):
+        validate_rating_scale(self.rating_scale)
+
+    def test_accepts_custom_labels_and_colors(self):
+        self.rating_scale[0]["label"] = "Minor"
+        self.rating_scale[0]["color_class"] = "custom-green"
+
+        validate_rating_scale(self.rating_scale)
+
+    def test_rejects_non_list_rating_scale(self):
+        with self.assertRaises(ValidationError):
+            validate_rating_scale({})
+
+    def test_rejects_incorrect_number_of_levels(self):
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale[:3])
+
+    def test_rejects_wrong_rating_key(self):
+        self.rating_scale[0]["key"] = "minor"
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_incorrect_minimum_score(self):
+        self.rating_scale[0]["min_score"] = 2
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_incorrect_maximum_score(self):
+        self.rating_scale[0]["max_score"] = 5
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_empty_label(self):
+        self.rating_scale[0]["label"] = " "
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_empty_color_class(self):
+        self.rating_scale[0]["color_class"] = ""
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_non_dictionary_level(self):
+        self.rating_scale[0] = "low"
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+    def test_rejects_boolean_minimum_score(self):
+        self.rating_scale[0]["min_score"] = True
+
+        with self.assertRaises(ValidationError):
+            validate_rating_scale(self.rating_scale)
+
+
+class LabelsValidatorTests(TestCase):
+
+    def setUp(self):
+        self.labels = {
+            "project": "Engagement",
+            "objective": "Objective",
+            "risk": "Risk",
+            "control": "Control",
+            "control_test": "Control Test",
+            "issue": "Finding",
+            "action": "Remediation",
+        }
+
+    def test_accepts_valid_labels(self):
+        validate_labels(self.labels)
+
+    def test_accepts_custom_label_values(self):
+        self.labels["risk"] = "Business Risk"
+        self.labels["issue"] = "Audit Finding"
+
+        validate_labels(self.labels)
+
+    def test_rejects_non_dictionary_labels(self):
+        with self.assertRaises(ValidationError):
+            validate_labels(["project", "risk"])
+
+    def test_rejects_missing_required_keys(self):
+        self.labels.pop("issue")
+
+        with self.assertRaises(ValidationError):
+            validate_labels(self.labels)
+
+    def test_rejects_empty_label(self):
+        self.labels["risk"] = ""
+
+        with self.assertRaises(ValidationError):
+            validate_labels(self.labels)
+
+    def test_rejects_whitespace_only_label(self):
+        self.labels["risk"] = "   "
+
+        with self.assertRaises(ValidationError):
+            validate_labels(self.labels)
+
+    def test_rejects_non_string_label(self):
+        self.labels["risk"] = 123
+
+        with self.assertRaises(ValidationError):
+            validate_labels(self.labels)
+
+
+class TestingRoundsValidatorTests(TestCase):
+
+    def setUp(self):
+        self.rounds = [
+            {"key": "round_1", "name": "Initial Testing"},
+            {"key": "round_2", "name": "Follow-up Testing"},
+        ]
+
+    def test_accepts_valid_rounds(self):
+        validate_rounds(self.rounds)
+
+    def test_accepts_one_round(self):
+        validate_rounds([
+            {"key": "round_1", "name": "Initial Testing"}
+        ])
+
+    def test_accepts_four_rounds(self):
+        validate_rounds([
+            {"key": "round_1", "name": "Initial"},
+            {"key": "round_2", "name": "Follow-up 1"},
+            {"key": "round_3", "name": "Follow-up 2"},
+            {"key": "round_4", "name": "Final"},
+        ])
+
+    def test_rejects_non_list_rounds(self):
+        with self.assertRaises(ValidationError):
+            validate_rounds({})
+
+    def test_rejects_empty_rounds(self):
+        with self.assertRaises(ValidationError):
+            validate_rounds([])
+
+    def test_rejects_more_than_four_rounds(self):
+        rounds = [
+            {"key": f"round_{i}", "name": f"Round {i}"}
+            for i in range(1, 6)
+        ]
+
+        with self.assertRaises(ValidationError):
+            validate_rounds(rounds)
+
+    def test_rejects_non_dictionary_round(self):
+        with self.assertRaises(ValidationError):
+            validate_rounds(["Initial Testing"])
+
+    def test_rejects_wrong_round_key(self):
+        self.rounds[1]["key"] = "round_3"
+
+        with self.assertRaises(ValidationError):
+            validate_rounds(self.rounds)
+
+    def test_rejects_empty_round_name(self):
+        self.rounds[0]["name"] = ""
+
+        with self.assertRaises(ValidationError):
+            validate_rounds(self.rounds)
+
+    def test_rejects_duplicate_round_names(self):
+        self.rounds[1]["name"] = "Initial Testing"
+
+        with self.assertRaises(ValidationError):
+            validate_rounds(self.rounds)
+
+    def test_rejects_case_insensitive_duplicate_names(self):
+        self.rounds[1]["name"] = "initial testing"
+
+        with self.assertRaises(ValidationError):
+            validate_rounds(self.rounds)
+
+class CustomFieldsValidatorTests(TestCase):
+
+    def test_accepts_empty_custom_fields(self):
+        self.assertIsNone(validate_custom_fields([]))
+
+    def test_accepts_valid_text_field(self):
+        custom_fields = [
+            {
+                "name": "department",
+                "label": "Department",
+                "type": "text",
+                "required": True,
+                "default": "Finance",
+                "validation_rules": {},
+                "display_order": 1,
+            }
+        ]
+        self.assertIsNone(validate_custom_fields(custom_fields))
+
+    def test_accepts_valid_number_field(self):
+        custom_fields = [
+            {
+                "name": "employee_count",
+                "label": "Employee Count",
+                "type": "number",
+                "required": False,
+                "default": 100,
+                "validation_rules": {},
+                "display_order": 1,
+            }
+        ]
+        self.assertIsNone(validate_custom_fields(custom_fields))
+
+    def test_accepts_valid_date_field(self):
+        custom_fields = [
+            {
+                "name": "review_date",
+                "label": "Review Date",
+                "type": "date",
+                "required": True,
+                "default": "2026-12-26",
+                "validation_rules": {},
+                "display_order": 1,
+            }
+        ]
+        self.assertIsNone(validate_custom_fields(custom_fields))
+
+    def test_accepts_valid_choice_field(self):
+        custom_fields = [
+            {
+                "name": "department",
+                "label": "Department",
+                "type": "choice",
+                "required": True,
+                "default": "Finance",
+                "validation_rules": {
+                    "options": ["Finance", "IT", "HR"]
+                },
+                "display_order": 1,
+            }
+        ]
+        self.assertIsNone(validate_custom_fields(custom_fields))
+
+    def test_accepts_five_custom_fields(self):
+        custom_fields = [
+            {
+                "name": f"field_{i}",
+                "label": f"Field {i}",
+                "type": "text",
+                "required": False,
+                "default": None,
+                "validation_rules": {},
+                "display_order": i,
+            }
+            for i in range(1, 6)
+        ]
+        self.assertIsNone(validate_custom_fields(custom_fields))
+
+    def test_rejects_non_list(self):
+        with self.assertRaises(ValidationError):
+            validate_custom_fields({})
+
+    def test_rejects_more_than_five_fields(self):
+        custom_fields = [
+            {
+                "name": f"field_{i}",
+                "label": f"Field {i}",
+                "type": "text",
+                "required": False,
+                "default": None,
+                "validation_rules": {},
+                "display_order": i,
+            }
+            for i in range(1, 7)
+        ]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_non_dictionary_field(self):
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(["invalid"])
+
+    def test_rejects_empty_name(self):
+        custom_fields = [{
+            "name": " ",
+            "label": "Department",
+            "type": "text",
+            "required": True,
+            "default": None,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_duplicate_names_case_insensitively(self):
+        custom_fields = [
+            {
+                "name": "department",
+                "label": "Department",
+                "type": "text",
+                "required": False,
+                "default": None,
+                "validation_rules": {},
+                "display_order": 1,
+            },
+            {
+                "name": "DEPARTMENT",
+                "label": "Other Department",
+                "type": "text",
+                "required": False,
+                "default": None,
+                "validation_rules": {},
+                "display_order": 2,
+            },
+        ]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_empty_label(self):
+        custom_fields = [{
+            "name": "department",
+            "label": " ",
+            "type": "text",
+            "required": True,
+            "default": None,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_unsupported_field_type(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "file",
+            "required": True,
+            "default": None,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_non_boolean_required(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "text",
+            "required": "yes",
+            "default": None,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_invalid_display_order(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "text",
+            "required": True,
+            "default": None,
+            "validation_rules": {},
+            "display_order": 0,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_non_dictionary_validation_rules(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "text",
+            "required": True,
+            "default": None,
+            "validation_rules": [],
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_invalid_text_default(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "text",
+            "required": True,
+            "default": 123,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_invalid_number_default(self):
+        custom_fields = [{
+            "name": "employee_count",
+            "label": "Employee Count",
+            "type": "number",
+            "required": True,
+            "default": "100",
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_invalid_date_default(self):
+        custom_fields = [{
+            "name": "review_date",
+            "label": "Review Date",
+            "type": "date",
+            "required": True,
+            "default": "not-a-date",
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_choice_without_options(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "choice",
+            "required": True,
+            "default": None,
+            "validation_rules": {},
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_duplicate_choice_options(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "choice",
+            "required": True,
+            "default": None,
+            "validation_rules": {
+                "options": ["Finance", "finance"]
+            },
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_choice_default_not_in_options(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "choice",
+            "required": True,
+            "default": "Legal",
+            "validation_rules": {
+                "options": ["Finance", "IT", "HR"]
+            },
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+    def test_rejects_options_for_non_choice_field(self):
+        custom_fields = [{
+            "name": "department",
+            "label": "Department",
+            "type": "text",
+            "required": True,
+            "default": None,
+            "validation_rules": {
+                "options": ["Finance", "IT"]
+            },
+            "display_order": 1,
+        }]
+        with self.assertRaises(ValidationError):
+            validate_custom_fields(custom_fields)
+
+
+class ArchiveRestoreProjectTypeServiceTests(TestCase):
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="Archive Restore Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="archivetestadmin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.project_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Internal Audit",
+            is_active=True,
+        )
+
+    def test_admin_can_archive_project_type(self):
+        archived = archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertTrue(archived.is_archived)
+        self.assertIsNotNone(archived.archived_at)
+        self.assertEqual(archived.archived_by, self.admin)
+        self.assertEqual(archived.updated_by, self.admin)
+
+    def test_project_manager_can_archive_project_type(self):
+        manager = User.objects.create_user(
+            email="archivepm@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=manager,
+            organization=self.organization,
+            role=Membership.Role.PROJECT_MANAGER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        archived = archive_project_type(
+            project_type=self.project_type,
+            actor=manager,
+        )
+
+        self.assertTrue(archived.is_archived)
+        self.assertEqual(archived.archived_by, manager)
+
+    def test_auditor_cannot_archive_project_type(self):
+        auditor = User.objects.create_user(
+            email="archiveauditor@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=auditor,
+            organization=self.organization,
+            role=Membership.Role.AUDITOR,
+            status=Membership.Status.ACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            archive_project_type(
+                project_type=self.project_type,
+                actor=auditor,
+            )
+
+    def test_non_member_cannot_archive_project_type(self):
+        outsider = User.objects.create_user(
+            email="archiveoutsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            archive_project_type(
+                project_type=self.project_type,
+                actor=outsider,
+            )
+
+    def test_archiving_already_archived_type_is_safe(self):
+        first = archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+        original_archived_at = first.archived_at
+
+        second = archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertTrue(second.is_archived)
+        self.assertEqual(second.archived_at, original_archived_at)
+
+    def test_admin_can_restore_project_type(self):
+        archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        restored = restore_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertFalse(restored.is_archived)
+        self.assertIsNone(restored.archived_at)
+        self.assertIsNone(restored.archived_by)
+        self.assertEqual(restored.updated_by, self.admin)
+
+    def test_restore_preserves_inactive_state(self):
+        self.project_type.is_active = False
+        self.project_type.save(update_fields=["is_active"])
+
+        archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        restored = restore_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        self.assertFalse(restored.is_archived)
+        self.assertFalse(restored.is_active)
+
+    def test_viewer_cannot_restore_project_type(self):
+        viewer = User.objects.create_user(
+            email="restoreviewer@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=viewer,
+            organization=self.organization,
+            role=Membership.Role.VIEWER,
+            status=Membership.Status.ACTIVE,
+        )
+
+        archive_project_type(
+            project_type=self.project_type,
+            actor=self.admin,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            restore_project_type(
+                project_type=self.project_type,
+                actor=viewer,
             )
