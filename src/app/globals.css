@@ -1,0 +1,7 @@
+body { background: #f6f7f9; }
+.card { border-color: #dfe3e8; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.ai-plain { white-space: pre-wrap; }
+.rating-high { background: #f8d7da; }
+.rating-medium { background: #fff3cd; }
+.rating-low { background: #d1e7dd; }
