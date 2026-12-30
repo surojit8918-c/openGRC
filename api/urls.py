@@ -1,6 +1,13 @@
+
 from django.urls import path
-from .views import health_check
+from .views import health_check, project_status_history
 
 urlpatterns = [
     path("v1/health/", health_check, name="health_check"),
+
+    path(
+        "v1/projects/<uuid:project_id>/history/",
+        project_status_history,
+        name="project-status-history",
+    ),
 ]

@@ -11,8 +11,12 @@ from projects.validators import (
     validate_custom_fields,
     validate_rounds,
 )
-from projects.models import Project, ProjectMembership, ProjectType
-
+from projects.models import (
+    Project,
+    ProjectMembership,
+    ProjectType,
+    ProjectStatusHistory,
+)
 
 
 from django.test import TestCase
@@ -36,6 +40,11 @@ from projects.services import (
     remove_user_from_project,
     archive_project_type,
     restore_project_type,
+    change_project_status,
+    pause_project,
+    resume_project,
+    cancel_project,
+    reopen_project,
 )
 
 class ProjectModelTests(TestCase):
@@ -498,6 +507,39 @@ class AssignUserToProjectTests(TestCase):
                 user=self.target_user,
             )
 
+    def test_closed_project_rejects_new_assignment(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            assign_user_to_project(
+                project=self.project,
+                actor=self.admin,
+                user=self.target_user,
+            )
+
+    def test_cancelled_project_rejects_new_assignment(self):
+        self.project.is_cancelled = True
+        self.project.save(update_fields=["is_cancelled"])
+
+        with self.assertRaises(ValidationError):
+            assign_user_to_project(
+                project=self.project,
+                actor=self.admin,
+                user=self.target_user,
+            )
+
+    def test_paused_project_allows_new_assignment(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        assignment = assign_user_to_project(
+            project=self.project,
+            actor=self.admin,
+            user=self.target_user,
+        )
+
+        self.assertEqual(assignment.user, self.target_user)
 
 
 class RemoveUserFromProjectTests(TestCase):
@@ -601,6 +643,51 @@ class RemoveUserFromProjectTests(TestCase):
                 actor=self.admin,
                 user=self.target_user,
             )
+
+    def test_archived_project_rejects_removal(self):
+        self.project.is_archived = True
+        self.project.save(update_fields=["is_archived"])
+
+        with self.assertRaises(ValidationError):
+            remove_user_from_project(
+                project=self.project,
+                actor=self.admin,
+                user=self.target_user,
+            )
+
+    def test_closed_project_rejects_removal(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            remove_user_from_project(
+                project=self.project,
+                actor=self.admin,
+                user=self.target_user,
+            )
+
+    def test_cancelled_project_rejects_member_removal(self):
+        self.project.is_cancelled = True
+        self.project.save(update_fields=["is_cancelled"])
+
+        with self.assertRaises(ValidationError):
+            remove_user_from_project(
+                project=self.project,
+                actor=self.admin,
+                user=self.target_user,
+            )
+
+    def test_paused_project_allows_member_removal(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        result = remove_user_from_project(
+            project=self.project,
+            actor=self.admin,
+            user=self.target_user,
+        )
+
+        self.assertTrue(result)
 
 
 class CreateProjectTypeServiceTests(TestCase):
@@ -2142,3 +2229,685 @@ class ArchiveRestoreProjectTypeServiceTests(TestCase):
                 project_type=self.project_type,
                 actor=viewer,
             )
+
+class ProjectLifecycleServiceTests(TestCase):
+
+    def setUp(self):
+        self.organization = Organization.objects.create(
+            name="Lifecycle Test Organization"
+        )
+
+        self.admin = User.objects.create_user(
+            email="lifecycle_admin@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=self.admin,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.ACTIVE,
+        )
+
+        self.project_type = ProjectType.objects.create(
+            organization=self.organization,
+            name="Lifecycle Audit",
+        )
+
+        self.project = Project.objects.create(
+            organization=self.organization,
+            project_type=self.project_type,
+            name="Lifecycle Test Project",
+        )
+
+    def test_planning_to_fieldwork_is_allowed(self):
+        """A project can move from Planning to Fieldwork."""
+
+        project = change_project_status(
+            project=self.project,
+            actor=self.admin,
+            new_status=Project.Status.FIELDWORK,
+        )
+
+        self.assertEqual(
+            project.status,
+            Project.Status.FIELDWORK,
+        )
+
+    def test_successful_transition_creates_history(self):
+        """A successful transition must create an audit record."""
+
+        change_project_status(
+            project=self.project,
+            actor=self.admin,
+            new_status=Project.Status.FIELDWORK,
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project
+        )
+
+        self.assertEqual(
+            history.from_status,
+            Project.Status.PLANNING,
+        )
+
+        self.assertEqual(
+            history.to_status,
+            Project.Status.FIELDWORK,
+        )
+
+        self.assertEqual(history.changed_by, self.admin)
+
+        self.assertEqual(
+            history.event_type,
+            ProjectStatusHistory.EventType.STATUS_CHANGED,
+        )
+
+    def test_direct_forward_transition_is_rejected(self):
+        """Planning cannot jump directly to Reporting."""
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.REPORTING,
+            )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_backward_transition_requires_reason(self):
+        """Moving backward without a reason must fail."""
+
+        self.project.status = Project.Status.FIELDWORK
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.PLANNING,
+            )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_backward_transition_with_reason_is_allowed(self):
+        """A backward transition with a reason is allowed."""
+
+        self.project.status = Project.Status.FIELDWORK
+        self.project.save(update_fields=["status"])
+
+        project = change_project_status(
+            project=self.project,
+            actor=self.admin,
+            new_status=Project.Status.PLANNING,
+            reason="Additional fieldwork is required.",
+        )
+
+        self.assertEqual(
+            project.status,
+            Project.Status.PLANNING,
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project,
+        )
+
+        self.assertEqual(
+            history.event_type,
+            ProjectStatusHistory.EventType.STATUS_CHANGED,
+        )
+        self.assertEqual(
+            history.from_status,
+            Project.Status.FIELDWORK,
+        )
+        self.assertEqual(
+            history.to_status,
+            Project.Status.PLANNING,
+        )
+        self.assertEqual(
+            history.reason,
+            "Additional fieldwork is required.",
+        )
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_closed_transition_is_blocked(self):
+        """Closing remains blocked until close validations exist."""
+
+        self.project.status = Project.Status.REPORTING
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.CLOSED,
+            )
+
+    def test_unauthorized_user_cannot_change_status(self):
+        """A non-member cannot change project status."""
+
+        outsider = User.objects.create_user(
+            email="lifecycle_outsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            change_project_status(
+                project=self.project,
+                actor=outsider,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+    def test_paused_project_cannot_change_status(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+    def test_cancelled_project_cannot_change_status(self):
+        self.project.is_cancelled = True
+        self.project.save(update_fields=["is_cancelled"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+    def test_archived_project_cannot_change_status(self):
+        self.project.is_archived = True
+        self.project.save(update_fields=["is_archived"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+    def test_deleted_project_cannot_change_status(self):
+        self.project.is_deleted = True
+        self.project.save(update_fields=["is_deleted"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+    def test_pause_project_successfully(self):
+        project = pause_project(
+            project=self.project,
+            actor=self.admin,
+        )
+
+        self.assertTrue(project.is_paused)
+        self.assertEqual(project.status, Project.Status.PLANNING)
+
+    def test_pause_project_creates_history(self):
+        pause_project(
+            project=self.project,
+            actor=self.admin,
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project,
+            event_type=ProjectStatusHistory.EventType.PAUSED,
+        )
+
+        self.assertEqual(history.from_status, Project.Status.PLANNING)
+        self.assertEqual(history.to_status, Project.Status.PLANNING)
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_resume_project_successfully(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        project = resume_project(
+            project=self.project,
+            actor=self.admin,
+        )
+
+        self.assertFalse(project.is_paused)
+        self.assertEqual(project.status, Project.Status.PLANNING)
+
+    def test_resume_project_creates_history(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        resume_project(
+            project=self.project,
+            actor=self.admin,
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project,
+            event_type=ProjectStatusHistory.EventType.RESUMED,
+        )
+
+        self.assertEqual(history.from_status, Project.Status.PLANNING)
+        self.assertEqual(history.to_status, Project.Status.PLANNING)
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_already_paused_project_cannot_be_paused_again(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        with self.assertRaises(ValidationError):
+            pause_project(
+                project=self.project,
+                actor=self.admin,
+            )
+
+    def test_unpaused_project_cannot_be_resumed(self):
+        with self.assertRaises(ValidationError):
+            resume_project(
+                project=self.project,
+                actor=self.admin,
+            )
+
+    def test_closed_project_cannot_be_paused(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            pause_project(
+                project=self.project,
+                actor=self.admin,
+            )
+
+    def test_unauthorized_user_cannot_pause_project(self):
+        outsider = User.objects.create_user(
+            email="lifecycle_outsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            pause_project(
+                project=self.project,
+                actor=outsider,
+            )
+
+    def test_cancel_project_successfully(self):
+        project = cancel_project(
+            project=self.project,
+            actor=self.admin,
+            reason="Project funding was withdrawn.",
+        )
+
+        self.assertTrue(project.is_cancelled)
+        self.assertEqual(project.status, Project.Status.PLANNING)
+
+    def test_cancel_project_creates_history(self):
+        cancel_project(
+            project=self.project,
+            actor=self.admin,
+            reason="Project scope changed.",
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project,
+            event_type=ProjectStatusHistory.EventType.CANCELLED,
+        )
+
+        self.assertEqual(history.reason, "Project scope changed.")
+        self.assertEqual(history.from_status, Project.Status.PLANNING)
+        self.assertEqual(history.to_status, Project.Status.PLANNING)
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_cancel_project_requires_reason(self):
+        with self.assertRaises(ValidationError):
+            cancel_project(
+                project=self.project,
+                actor=self.admin,
+                reason="   ",
+            )
+
+    def test_already_cancelled_project_cannot_be_cancelled_again(self):
+        self.project.is_cancelled = True
+        self.project.save(update_fields=["is_cancelled"])
+
+        with self.assertRaises(ValidationError):
+            cancel_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Trying again.",
+            )
+
+    def test_paused_project_cannot_be_cancelled(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        with self.assertRaises(ValidationError):
+            cancel_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Project stopped.",
+            )
+
+    def test_closed_project_cannot_be_cancelled(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            cancel_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Project stopped.",
+            )
+
+    def test_unauthorized_user_cannot_cancel_project(self):
+        outsider = User.objects.create_user(
+            email="cancel_outsider@example.com",
+            password="TestPassword123!",
+        )
+
+        with self.assertRaises(PermissionDenied):
+            cancel_project(
+                project=self.project,
+                actor=outsider,
+                reason="Unauthorized cancellation.",
+            )
+
+    def test_reopen_closed_project_successfully(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        project = reopen_project(
+            project=self.project,
+            actor=self.admin,
+            reason="Management approved reopening.",
+        )
+
+        self.assertEqual(project.status, Project.Status.REPORTING)
+
+    def test_reopen_creates_audit_history(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        reopen_project(
+            project=self.project,
+            actor=self.admin,
+            reason="Additional audit work is required.",
+        )
+
+        history = ProjectStatusHistory.objects.get(
+            project=self.project,
+            event_type=ProjectStatusHistory.EventType.REOPENED,
+        )
+
+        self.assertEqual(history.from_status, Project.Status.CLOSED)
+        self.assertEqual(history.to_status, Project.Status.REPORTING)
+        self.assertEqual(
+            history.reason,
+            "Additional audit work is required.",
+        )
+        self.assertEqual(history.changed_by, self.admin)
+
+    def test_reopen_requires_reason(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            reopen_project(
+                project=self.project,
+                actor=self.admin,
+                reason="   ",
+            )
+
+    def test_non_closed_project_cannot_be_reopened(self):
+        with self.assertRaises(ValidationError):
+            reopen_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Trying to reopen.",
+            )
+
+    def test_archived_project_cannot_be_reopened(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.is_archived = True
+        self.project.save(update_fields=["status", "is_archived"])
+
+        with self.assertRaises(ValidationError):
+            reopen_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Reopening audit.",
+            )
+
+    def test_cancelled_project_cannot_be_reopened(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.is_cancelled = True
+        self.project.save(update_fields=["status", "is_cancelled"])
+
+        with self.assertRaises(ValidationError):
+            reopen_project(
+                project=self.project,
+                actor=self.admin,
+                reason="Reopening audit.",
+            )
+
+    def test_closed_project_cannot_use_normal_status_change(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.REPORTING,
+                reason="Trying normal transition.",
+            )
+
+    def test_inactive_member_cannot_change_project_status(self):
+        inactive_user = User.objects.create_user(
+            email="inactive_lifecycle@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=inactive_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.INACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            change_project_status(
+                project=self.project,
+                actor=inactive_user,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+        self.assertEqual(
+            self.project.status,
+            Project.Status.PLANNING,
+        )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_leaver_member_cannot_change_project_status(self):
+        leaver_user = User.objects.create_user(
+            email="leaver_lifecycle@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=leaver_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.LEAVER,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            change_project_status(
+                project=self.project,
+                actor=leaver_user,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+        self.assertEqual(
+            self.project.status,
+            Project.Status.PLANNING,
+        )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_inactive_member_cannot_pause_project(self):
+        inactive_user = User.objects.create_user(
+            email="inactive_pause@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=inactive_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.INACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            pause_project(
+                project=self.project,
+                actor=inactive_user,
+            )
+
+        self.assertFalse(self.project.is_paused)
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_inactive_member_cannot_resume_project(self):
+        self.project.is_paused = True
+        self.project.save(update_fields=["is_paused"])
+
+        inactive_user = User.objects.create_user(
+            email="inactive_resume@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=inactive_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.INACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            resume_project(
+                project=self.project,
+                actor=inactive_user,
+            )
+
+        self.assertTrue(self.project.is_paused)
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_inactive_member_cannot_cancel_project(self):
+        inactive_user = User.objects.create_user(
+            email="inactive_cancel@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=inactive_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.INACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            cancel_project(
+                project=self.project,
+                actor=inactive_user,
+                reason="Testing inactive membership.",
+            )
+
+        self.assertFalse(self.project.is_cancelled)
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_inactive_member_cannot_reopen_project(self):
+        self.project.status = Project.Status.CLOSED
+        self.project.save(update_fields=["status"])
+
+        inactive_user = User.objects.create_user(
+            email="inactive_reopen@example.com",
+            password="TestPassword123!",
+        )
+
+        Membership.objects.create(
+            user=inactive_user,
+            organization=self.organization,
+            role=Membership.Role.ADMIN,
+            status=Membership.Status.INACTIVE,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            reopen_project(
+                project=self.project,
+                actor=inactive_user,
+                reason="Testing inactive membership.",
+            )
+
+        self.assertEqual(
+            self.project.status,
+            Project.Status.CLOSED,
+        )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )
+
+    def test_invalid_existing_status_is_rejected(self):
+        self.project.status = "LEGACY_STATUS"
+        self.project.save(update_fields=["status"])
+
+        with self.assertRaises(ValidationError):
+            change_project_status(
+                project=self.project,
+                actor=self.admin,
+                new_status=Project.Status.FIELDWORK,
+            )
+
+        self.assertFalse(
+            ProjectStatusHistory.objects.filter(
+                project=self.project
+            ).exists()
+        )

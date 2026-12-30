@@ -103,11 +103,10 @@ class Project(models.Model):
     """
 
     class Status(models.TextChoices):
-        DRAFT = "DRAFT", "Draft"
-        ACTIVE = "ACTIVE", "Active"
-        ON_HOLD = "ON_HOLD", "On Hold"
-        COMPLETED = "COMPLETED", "Completed"
-        CANCELLED = "CANCELLED", "Cancelled"
+        PLANNING = "PLANNING", "Planning"
+        FIELDWORK = "FIELDWORK", "Fieldwork"
+        REPORTING = "REPORTING", "Reporting"
+        CLOSED = "CLOSED", "Closed"
 
     id = models.UUIDField(
         primary_key=True,
@@ -136,9 +135,11 @@ class Project(models.Model):
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
-        default=Status.DRAFT,
+        default=Status.PLANNING,
     )
-
+    # Pause and cancellation are separate from the main lifecycle.
+    is_paused = models.BooleanField(default=False)
+    is_cancelled = models.BooleanField(default=False)
     custom_fields = models.JSONField(default=dict, blank=True)
 
     created_by = models.ForeignKey(
@@ -229,6 +230,65 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+class ProjectStatusHistory(models.Model):
+    """
+    Audit record for project lifecycle and operational events.
+    """
+
+    class EventType(models.TextChoices):
+        STATUS_CHANGED = "STATUS_CHANGED", "Status Changed"
+        PAUSED = "PAUSED", "Paused"
+        RESUMED = "RESUMED", "Resumed"
+        CANCELLED = "CANCELLED", "Cancelled"
+        REOPENED = "REOPENED", "Reopened"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.PROTECT,
+        related_name="status_history",
+    )
+
+    event_type = models.CharField(
+        max_length=20,
+        choices=EventType.choices,
+    )
+
+    from_status = models.CharField(
+        max_length=20,
+        choices=Project.Status.choices,
+        blank=True,
+    )
+
+    to_status = models.CharField(
+        max_length=20,
+        choices=Project.Status.choices,
+        blank=True,
+    )
+
+    reason = models.TextField(blank=True)
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="project_status_events",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.project.name} - {self.event_type}"
 
 
 class ProjectMembership(models.Model):

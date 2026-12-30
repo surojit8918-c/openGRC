@@ -3,7 +3,12 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from accounts.permissions import user_has_org_role
 from accounts.models import Membership
-from projects.models import Project, ProjectType, ProjectMembership
+from projects.models import (
+    Project,
+    ProjectType,
+    ProjectMembership,
+    ProjectStatusHistory,
+)
 from projects.validators import (
     get_default_labels,
     get_default_rating_scale,
@@ -138,6 +143,16 @@ def assign_user_to_project(
             "Cannot assign users to an archived project."
         )
 
+    if project.status == Project.Status.CLOSED:
+        raise ValidationError(
+            "Cannot modify members of a closed project."
+        )
+
+    if project.is_cancelled:
+        raise ValidationError(
+            "Cannot modify members of a cancelled project."
+        )
+
     if project.is_deleted:
         raise ValidationError(
             "Cannot assign users to a deleted project."
@@ -221,6 +236,20 @@ def remove_user_from_project(
     if project.is_deleted:
         raise ValidationError(
             "Cannot manage assignments of a deleted project."
+        )
+    if project.is_archived:
+        raise ValidationError(
+            "Cannot manage assignments of an archived project."
+        )
+
+    if project.status == Project.Status.CLOSED:
+        raise ValidationError(
+            "Cannot modify members of a closed project."
+        )
+
+    if project.is_cancelled:
+        raise ValidationError(
+            "Cannot modify members of a cancelled project."
         )
 
     actor_membership = Membership.objects.filter(
@@ -633,3 +662,413 @@ def restore_project_type(*, project_type, actor):
         )
 
         return project_type
+
+def change_project_status(*, project, actor, new_status, reason=""):
+    """
+    Change a project's lifecycle status.
+
+    Forward transitions move one step at a time.
+    Backward transitions require a reason.
+    Closing is blocked until close validations are implemented.
+    """
+
+    with transaction.atomic():
+
+        # 1. Authentication
+        if not getattr(actor, "is_authenticated", False):
+            raise PermissionDenied("Authentication is required.")
+
+        # 2. Lock and retrieve project
+        try:
+            project = Project.objects.select_for_update().get(
+                pk=project.pk
+            )
+        except Project.DoesNotExist:
+            raise ValidationError("Project does not exist.")
+
+        # 3. Organization permission
+        allowed_roles = [
+            Membership.Role.ADMIN,
+            Membership.Role.PROJECT_MANAGER,
+        ]
+
+        if not user_has_org_role(
+            actor, project.organization, allowed_roles
+        ):
+            raise PermissionDenied(
+                "You do not have permission to change project status."
+            )
+
+        # 4. Operational restrictions
+        if project.is_deleted:
+            raise ValidationError("Deleted projects cannot be changed.")
+
+        if project.is_archived:
+            raise ValidationError("Archived projects cannot be changed.")
+
+        if project.is_paused:
+            raise ValidationError("Resume the project before changing status.")
+
+        if project.is_cancelled:
+            raise ValidationError("Cancelled projects cannot be changed.")
+
+        # 5. Validate requested status
+        valid_statuses = [choice[0] for choice in Project.Status.choices]
+
+        if new_status not in valid_statuses:
+            raise ValidationError("Invalid project status.")
+
+        old_status = project.status
+        if old_status == Project.Status.CLOSED:
+            raise ValidationError(
+                "Closed projects can only be reopened "
+                "using the reopen service."
+            )
+
+        if old_status == new_status:
+            raise ValidationError("Project is already in this status.")
+
+        # 6. Close is blocked until close checks are implemented
+        if new_status == Project.Status.CLOSED:
+            raise ValidationError(
+                "Project closure is not available until control test "
+                "and issue validations are implemented."
+            )
+
+        # 7. Determine lifecycle direction
+        lifecycle_order = [
+           Project.Status.PLANNING,
+           Project.Status.FIELDWORK,
+           Project.Status.REPORTING,
+           Project.Status.CLOSED,
+       ]
+
+        if old_status not in lifecycle_order:
+          raise ValidationError(
+            "Project has an invalid existing lifecycle status."
+        )
+
+        old_index = lifecycle_order.index(old_status)
+        new_index = lifecycle_order.index(new_status)
+
+        if new_index > old_index:
+            if new_index != old_index + 1:
+                raise ValidationError(
+                    "Forward transitions must move one step at a time."
+                )
+
+        elif new_index < old_index:
+            if not reason or not reason.strip():
+                raise ValidationError(
+                    "A reason is required for backward transitions."
+                )
+
+        # 8. Update project
+        project.status = new_status
+        project.updated_by = actor
+
+        project.save(
+            update_fields=["status", "updated_by", "updated_at"]
+        )
+
+        # 9. Record audit history
+        ProjectStatusHistory.objects.create(
+            project=project,
+            event_type=ProjectStatusHistory.EventType.STATUS_CHANGED,
+            from_status=old_status,
+            to_status=new_status,
+            reason=reason.strip(),
+            changed_by=actor,
+        )
+
+        return project
+
+def pause_project(*, project, actor):
+    """
+    Pause an active project without changing its lifecycle status.
+    """
+
+    with transaction.atomic():
+
+        # 1. Authentication
+        if not getattr(actor, "is_authenticated", False):
+            raise PermissionDenied("Authentication is required.")
+
+        # 2. Lock project row
+        try:
+            project = Project.objects.select_for_update().get(
+                pk=project.pk
+            )
+        except Project.DoesNotExist:
+            raise ValidationError("Project does not exist.")
+
+        # 3. Permission check
+        allowed_roles = [
+            Membership.Role.ADMIN,
+            Membership.Role.PROJECT_MANAGER,
+        ]
+
+        if not user_has_org_role(
+            actor, project.organization, allowed_roles
+        ):
+            raise PermissionDenied(
+                "You do not have permission to pause this project."
+            )
+
+        # 4. Operational restrictions
+        if project.is_deleted:
+            raise ValidationError("Deleted projects cannot be paused.")
+
+        if project.is_archived:
+            raise ValidationError("Archived projects cannot be paused.")
+
+        if project.is_cancelled:
+            raise ValidationError("Cancelled projects cannot be paused.")
+
+        if project.status == Project.Status.CLOSED:
+            raise ValidationError("Closed projects cannot be paused.")
+
+        if project.is_paused:
+            raise ValidationError("Project is already paused.")
+
+        # 5. Pause project
+        project.is_paused = True
+        project.updated_by = actor
+
+        project.save(
+            update_fields=["is_paused", "updated_by", "updated_at"]
+        )
+
+        # 6. Create audit history
+        ProjectStatusHistory.objects.create(
+            project=project,
+            event_type=ProjectStatusHistory.EventType.PAUSED,
+            from_status=project.status,
+            to_status=project.status,
+            changed_by=actor,
+        )
+
+        return project
+
+
+def resume_project(*, project, actor):
+    """
+    Resume a paused project without changing its lifecycle status.
+    """
+
+    with transaction.atomic():
+
+        # 1. Authentication
+        if not getattr(actor, "is_authenticated", False):
+            raise PermissionDenied("Authentication is required.")
+
+        # 2. Lock project row
+        try:
+            project = Project.objects.select_for_update().get(
+                pk=project.pk
+            )
+        except Project.DoesNotExist:
+            raise ValidationError("Project does not exist.")
+
+        # 3. Permission check
+        allowed_roles = [
+            Membership.Role.ADMIN,
+            Membership.Role.PROJECT_MANAGER,
+        ]
+
+        if not user_has_org_role(
+            actor, project.organization, allowed_roles
+        ):
+            raise PermissionDenied(
+                "You do not have permission to resume this project."
+            )
+
+        # 4. Operational restrictions
+        if project.is_deleted:
+            raise ValidationError("Deleted projects cannot be resumed.")
+
+        if project.is_archived:
+            raise ValidationError("Archived projects cannot be resumed.")
+
+        if project.is_cancelled:
+            raise ValidationError("Cancelled projects cannot be resumed.")
+
+        if project.status == Project.Status.CLOSED:
+            raise ValidationError("Closed projects cannot be resumed.")
+
+        if not project.is_paused:
+            raise ValidationError("Project is not paused.")
+
+        # 5. Resume project
+        project.is_paused = False
+        project.updated_by = actor
+
+        project.save(
+            update_fields=["is_paused", "updated_by", "updated_at"]
+        )
+
+        # 6. Create audit history
+        ProjectStatusHistory.objects.create(
+            project=project,
+            event_type=ProjectStatusHistory.EventType.RESUMED,
+            from_status=project.status,
+            to_status=project.status,
+            changed_by=actor,
+        )
+
+        return project
+
+def cancel_project(*, project, actor, reason):
+    """
+    Cancel a project without changing its lifecycle status.
+    A written reason is required for audit purposes.
+    """
+
+    with transaction.atomic():
+
+        # 1. Authentication
+        if not getattr(actor, "is_authenticated", False):
+            raise PermissionDenied("Authentication is required.")
+
+        # 2. Lock project row
+        try:
+            project = Project.objects.select_for_update().get(
+                pk=project.pk
+            )
+        except Project.DoesNotExist:
+            raise ValidationError("Project does not exist.")
+
+        # 3. Permission check
+        allowed_roles = [
+            Membership.Role.ADMIN,
+            Membership.Role.PROJECT_MANAGER,
+        ]
+
+        if not user_has_org_role(
+            actor, project.organization, allowed_roles
+        ):
+            raise PermissionDenied(
+                "You do not have permission to cancel this project."
+            )
+
+        # 4. Validate reason
+        if not reason or not reason.strip():
+            raise ValidationError(
+                "A reason is required to cancel a project."
+            )
+
+        # 5. Operational restrictions
+        if project.is_deleted:
+            raise ValidationError("Deleted projects cannot be cancelled.")
+
+        if project.is_archived:
+            raise ValidationError("Archived projects cannot be cancelled.")
+
+        if project.is_cancelled:
+            raise ValidationError("Project is already cancelled.")
+
+        if project.status == Project.Status.CLOSED:
+            raise ValidationError("Closed projects cannot be cancelled.")
+
+        if project.is_paused:
+            raise ValidationError(
+                "Resume the project before cancelling it."
+            )
+
+        # 6. Cancel project
+        project.is_cancelled = True
+        project.updated_by = actor
+
+        project.save(
+            update_fields=["is_cancelled", "updated_by", "updated_at"]
+        )
+
+        # 7. Create audit history
+        ProjectStatusHistory.objects.create(
+            project=project,
+            event_type=ProjectStatusHistory.EventType.CANCELLED,
+            from_status=project.status,
+            to_status=project.status,
+            reason=reason.strip(),
+            changed_by=actor,
+        )
+
+        return project
+
+def reopen_project(*, project, actor, reason):
+    """
+    Reopen a closed project and move it back to Reporting.
+    A written reason is mandatory.
+    """
+
+    with transaction.atomic():
+
+        # 1. Authentication
+        if not getattr(actor, "is_authenticated", False):
+            raise PermissionDenied("Authentication is required.")
+
+        # 2. Lock project row
+        try:
+            project = Project.objects.select_for_update().get(
+                pk=project.pk
+            )
+        except Project.DoesNotExist:
+            raise ValidationError("Project does not exist.")
+
+        # 3. Permission check
+        allowed_roles = [
+            Membership.Role.ADMIN,
+            Membership.Role.PROJECT_MANAGER,
+        ]
+
+        if not user_has_org_role(
+            actor, project.organization, allowed_roles
+        ):
+            raise PermissionDenied(
+                "You do not have permission to reopen this project."
+            )
+
+        # 4. Validate reason
+        if not reason or not reason.strip():
+            raise ValidationError(
+                "A reason is required to reopen a project."
+            )
+
+        # 5. Operational restrictions
+        if project.is_deleted:
+            raise ValidationError("Deleted projects cannot be reopened.")
+
+        if project.is_archived:
+            raise ValidationError("Archived projects cannot be reopened.")
+
+        if project.is_paused:
+            raise ValidationError("Paused projects cannot be reopened.")
+
+        if project.is_cancelled:
+            raise ValidationError("Cancelled projects cannot be reopened.")
+
+        if project.status != Project.Status.CLOSED:
+            raise ValidationError(
+                "Only closed projects can be reopened."
+            )
+
+        # 6. Reopen project
+        old_status = project.status
+        project.status = Project.Status.REPORTING
+        project.updated_by = actor
+
+        project.save(
+            update_fields=["status", "updated_by", "updated_at"]
+        )
+
+        # 7. Record audit history
+        ProjectStatusHistory.objects.create(
+            project=project,
+            event_type=ProjectStatusHistory.EventType.REOPENED,
+            from_status=old_status,
+            to_status=Project.Status.REPORTING,
+            reason=reason.strip(),
+            changed_by=actor,
+        )
+
+        return project
