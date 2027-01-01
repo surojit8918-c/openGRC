@@ -1,0 +1,10 @@
+{
+  "title": "Restore test failed",
+  "condition": "1 of 1 samples had an exception: TEST-1 no restore performed.",
+  "criteria": "IT restores the finance system from backup once a year and records the result.",
+  "cause": "To be confirmed with Daniel Weiss",
+  "effect": "The company may be unable to recover its financial records.",
+  "recommendation": "Perform a restore test now and schedule it each year.",
+  "severity": "Critical",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

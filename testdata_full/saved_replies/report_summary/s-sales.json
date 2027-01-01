@@ -1,0 +1,66 @@
+{
+  "sentences": [
+    {
+      "text": "The audit covered this scope: Customer credit and sales invoicing for January to June 2026.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit tested 7 controls using 130 samples and recorded 3 exceptions.",
+      "issue_refs": []
+    },
+    {
+      "text": "Issue ISS-1 is rated Medium and its status is Open.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "2 orders were released over the limit.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "The report records 0 overdue actions.",
+      "issue_refs": []
+    },
+    {
+      "text": "Management should agree an owner and a date for each open matter.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit team will follow up progress with the responsible managers.",
+      "issue_refs": []
+    },
+    {
+      "text": "Controls that operated as designed should continue to be performed and recorded.",
+      "issue_refs": []
+    },
+    {
+      "text": "Where exceptions were found, the underlying process needs attention rather than one-off fixes.",
+      "issue_refs": []
+    },
+    {
+      "text": "The results rest on the samples selected and do not guarantee every transaction is correct.",
+      "issue_refs": []
+    },
+    {
+      "text": "Senior managers are asked to review progress at their regular meetings.",
+      "issue_refs": []
+    },
+    {
+      "text": "Clear records make it easier to show that each control has been carried out.",
+      "issue_refs": []
+    },
+    {
+      "text": "Staff should be reminded of their responsibilities under the relevant procedures.",
+      "issue_refs": []
+    },
+    {
+      "text": "Further testing is planned once the agreed changes have had time to take effect.",
+      "issue_refs": []
+    }
+  ],
+  "overall_rating": "Needs improvement",
+  "rating_reason": "Reflects the severity and status of the issues."
+}

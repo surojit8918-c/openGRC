@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from ai.common.errors import AIRateLimited, AITimeout, AIUnavailable
+from ai.common.errors import AIRateLimited, AIRejectedJSON, AITimeout, AIUnavailable
 
 
 @dataclass
@@ -82,7 +82,13 @@ class GroqTransport:
             raise AIRateLimited(_retry_after(exc)) from exc
         except groq.APITimeoutError as exc:
             raise AITimeout("Groq call timed out") from exc
-        except (groq.APIConnectionError, groq.APIStatusError) as exc:
+        except groq.APIStatusError as exc:
+            if exc.status_code == 400 and "json_validate_failed" in f"{exc} {exc.body}":
+                raise AIRejectedJSON(
+                    f"Groq could not produce JSON matching the schema: {str(exc)[:250]}"
+                ) from exc
+            raise AIUnavailable(f"Groq error: {exc}") from exc
+        except groq.APIConnectionError as exc:
             raise AIUnavailable(f"Groq error: {exc}") from exc
 
         usage = response.usage

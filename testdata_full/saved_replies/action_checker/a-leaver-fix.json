@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "fix.txt",
+      "quote": "EMP-14, EMP-22 and EMP-31 are disabled. From August HR sends each leaver to IT on the leaving date and the August leavers were all disabled the same day."
+    }
+  ],
+  "still_missing": []
+}

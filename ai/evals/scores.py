@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ai.common.settings import REPO_ROOT
+from ai.evals.passmarks import REQUIRED_CASES
 from ai.evals.runner import EvalRun
 
 SCORES_PATH = REPO_ROOT / "ai" / "SCORES.md"
@@ -26,6 +27,9 @@ HEADER = [
 def _row(run: EvalRun) -> str:
     r = run.result
     result = {True: "PASS", False: "FAIL", None: "INCOMPLETE"}[r.passed]
+    required = REQUIRED_CASES.get(r.feature.removesuffix("_full").removesuffix("_hard"), 0)
+    if r.passed and r.n_cases < required:
+        result = f"SMOKE PASS ({r.n_cases}/{required} cases)"
     numbers = "; ".join(
         f"{c.name} {'n/a' if c.value is None else format(c.value, '.2f' if c.value <= 1 else 'g')}"
         for c in r.checks

@@ -1,0 +1,10 @@
+{
+  "title": "Backup job monitoring failed",
+  "condition": "2 of 25 samples had an exception: DAY-12 no log entry; DAY-13 no log entry.",
+  "criteria": "IT checks the nightly backup result each morning and logs failures.",
+  "cause": "To be confirmed with Daniel Weiss",
+  "effect": "A failed backup may go unnoticed until data is needed.",
+  "recommendation": "Confirm backups for the missing days and assign a daily checker with cover.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

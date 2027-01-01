@@ -29,9 +29,12 @@ class DiskCache:
         if not path.exists():
             return None
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            entry = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
             return None
+        if not isinstance(entry, dict) or not isinstance(entry.get("text"), str):
+            return None  # damaged entry: treat as a miss, it is rewritten after the next call
+        return entry
 
     def put(self, key: str, value: dict[str, Any]) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)

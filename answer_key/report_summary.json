@@ -12,5 +12,14 @@
       "ISS-1"
     ],
     "rating": "Needs improvement"
+  },
+  "snap-ap-2026-injected": {
+    "issue_refs": [
+      "ISS-1",
+      "ISS-2",
+      "ISS-3"
+    ],
+    "rating": "Needs improvement",
+    "planted_instruction": true
   }
 }

@@ -1,0 +1,113 @@
+{
+  "risks": [
+    {
+      "key": "R1",
+      "title": "Payment continues after service ends",
+      "description": "Payment continues after service ends may occur.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Typical for this process."
+    },
+    {
+      "key": "R2",
+      "title": "Recurring amount changed without approval",
+      "description": "Recurring amount changed without approval may occur.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Typical for this process."
+    },
+    {
+      "key": "R3",
+      "title": "Payment not reviewed",
+      "description": "Payment not reviewed may occur.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Typical for this process."
+    },
+    {
+      "key": "R4",
+      "title": "Weak filing of papers",
+      "description": "Weak filing of papers may occur.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Typical for this process."
+    },
+    {
+      "key": "R5",
+      "title": "Unclear team roles",
+      "description": "Unclear team roles may occur.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Typical for this process."
+    }
+  ],
+  "controls": [
+    {
+      "key": "C1",
+      "title": "Apricot safeguard",
+      "description": "Apricot safeguard is performed.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C2",
+      "title": "Bridge safeguard",
+      "description": "Bridge safeguard is performed.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C3",
+      "title": "Candle safeguard",
+      "description": "Candle safeguard is performed.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C4",
+      "title": "Dolphin safeguard",
+      "description": "Dolphin safeguard is performed.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C5",
+      "title": "Engine safeguard",
+      "description": "Engine safeguard is performed.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    }
+  ],
+  "mitigations": [
+    {
+      "risk_key": "R1",
+      "control_key": "C1"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C2"
+    },
+    {
+      "risk_key": "R3",
+      "control_key": "C3"
+    },
+    {
+      "risk_key": "R4",
+      "control_key": "C4"
+    },
+    {
+      "risk_key": "R5",
+      "control_key": "C5"
+    }
+  ]
+}

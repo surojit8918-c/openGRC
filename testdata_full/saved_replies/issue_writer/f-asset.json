@@ -1,0 +1,10 @@
+{
+  "title": "Asset disposal approval failed",
+  "condition": "1 of 8 samples had an exception: AST-2 no approval.",
+  "criteria": "A director approves each asset disposal before the asset leaves the site.",
+  "cause": "To be confirmed with Victor Lim",
+  "effect": "Assets may leave the business without authority.",
+  "recommendation": "Confirm where the asset went and require approval at the gate.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

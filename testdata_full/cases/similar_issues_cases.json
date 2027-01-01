@@ -1,0 +1,332 @@
+[
+  {
+    "case_id": "q-paid-before-approval",
+    "input": {
+      "title": "Payments released before approval",
+      "condition": "Several invoices were paid on a date earlier than the manager's approval.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-duplicate-invoices",
+    "input": {
+      "title": "Duplicate invoices paid",
+      "condition": "The same invoice number was paid more than once to one vendor.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-unknown-vendors",
+    "input": {
+      "title": "Unknown vendors paid",
+      "condition": "Payments went to vendors that do not appear on the vendor list.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-terminated-staff",
+    "input": {
+      "title": "Terminated staff still have access",
+      "condition": "People who left the company still had active user accounts and access.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-enter-and-approve",
+    "input": {
+      "title": "Entered and approved by one person",
+      "condition": "One person both entered and approved invoices without segregation.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-bank-changes",
+    "input": {
+      "title": "Bank account changes unchecked",
+      "condition": "Changes to a vendor's bank account were made without verifying with the vendor.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s01",
+    "input": {
+      "title": "Buying without sign-off",
+      "condition": "Suppliers received orders that no manager had authorised yet.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s02",
+    "input": {
+      "title": "Unauthorised inventory changes",
+      "condition": "Stock figures were altered and nobody with authority signed off.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s03",
+    "input": {
+      "title": "Warehouse counting missed",
+      "condition": "The planned checks of goods on shelves did not happen.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s04",
+    "input": {
+      "title": "Reimbursement lacking proof",
+      "condition": "Staff were repaid for spending with no supporting document.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s05",
+    "input": {
+      "title": "Payroll additions not verified",
+      "condition": "People were set up to be paid with nothing from human resources.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s06",
+    "input": {
+      "title": "Pay continued after departure",
+      "condition": "Former workers kept receiving wages.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s07",
+    "input": {
+      "title": "Unnoticed failed data copies",
+      "condition": "The overnight save of system data broke and nobody acted.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s08",
+    "input": {
+      "title": "Recovery ability unproven",
+      "condition": "The team has not shown it can rebuild data after a loss.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s09",
+    "input": {
+      "title": "Untested software put live",
+      "condition": "New code reached users before anyone checked it.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s10",
+    "input": {
+      "title": "No separation in releases",
+      "condition": "One programmer both builds and installs updates.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s11",
+    "input": {
+      "title": "Selling beyond approved credit",
+      "condition": "Goods were shipped to buyers who already owed too much.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s12",
+    "input": {
+      "title": "Unbilled shipments",
+      "condition": "Products left the site and the customer was never charged.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s13",
+    "input": {
+      "title": "Customers charged incorrectly",
+      "condition": "Billed amounts did not match the agreed tariff.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s14",
+    "input": {
+      "title": "Unchecked ledger postings",
+      "condition": "Accounting adjustments were booked and nobody else looked at them.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s15",
+    "input": {
+      "title": "Equipment not recorded",
+      "condition": "Bought machines and laptops do not appear in the company list.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s16",
+    "input": {
+      "title": "Unauthorised removal of equipment",
+      "condition": "Company property was got rid of with no senior sign-off.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s17",
+    "input": {
+      "title": "Missing money in cash box",
+      "condition": "The notes and coins on hand did not add up to the book figure.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s18",
+    "input": {
+      "title": "Lapsed agreements in use",
+      "condition": "Ordering carried on after the supplier terms had run out.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s19",
+    "input": {
+      "title": "Price master mismatch",
+      "condition": "Rates in the purchasing tool differ from what was agreed in writing.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s20",
+    "input": {
+      "title": "Paying for stopped services",
+      "condition": "Monthly charges continued for something no longer used.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s21",
+    "input": {
+      "title": "Generic logins",
+      "condition": "Staff signed in under a common name so actions cannot be traced.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s22",
+    "input": {
+      "title": "Weak sign-in settings",
+      "condition": "Login secrets can stay the same and be very simple.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s23",
+    "input": {
+      "title": "Receiving not verified",
+      "condition": "Staff confirmed arrivals without looking at the shipment.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  },
+  {
+    "case_id": "q-s24",
+    "input": {
+      "title": "Payer checks own payments",
+      "condition": "One employee both sends money and agrees the statement.",
+      "organization_id": "kestrel",
+      "visible_project_ids": [
+        "ap-2025"
+      ]
+    }
+  }
+]

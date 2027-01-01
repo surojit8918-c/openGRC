@@ -1,0 +1,13 @@
+{
+  "attributes": [
+    "The system rejected an invoice number already paid to the same vendor",
+    "No payment was made for the rejected duplicate invoice",
+    "The duplicate rule is active in the production system"
+  ],
+  "evidence_to_request": [
+    "System rejection log",
+    "Payment register",
+    "Rule configuration"
+  ],
+  "population_description": "Duplicate invoice attempts from January to June 2026."
+}

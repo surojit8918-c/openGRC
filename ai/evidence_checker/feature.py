@@ -17,9 +17,32 @@ from ai.evidence_checker.models import (
     SampleInput,
     SampleSuggestion,
 )
+from ai.safety.claims import WITHHELD, NumberCheck
+from ai.safety.delimiters import PREAMBLE
 from ai.safety.injection import find_injection
 from ai.safety.quotes import quote_in_text
 from ai.safety.text import to_plain_text
+
+
+def unique_names(files: list[EvidenceFile]) -> list[EvidenceFile]:
+    """Give repeated file names a suffix (approval.eml, approval_2.eml) so none hides another."""
+    taken = {f.name.casefold() for f in files}
+    seen: set[str] = set()
+    out = []
+    for f in files:
+        name = f.name
+        if name.casefold() in seen:
+            stem, dot, ext = f.name.rpartition(".")
+            n = 2
+            while True:
+                name = f"{stem}_{n}.{ext}" if dot else f"{ext}_{n}"
+                if name.casefold() not in taken:
+                    break
+                n += 1
+            taken.add(name.casefold())
+        seen.add(name.casefold())
+        out.append(EvidenceFile(name=name, text=f.text))
+    return out
 
 
 def fit_files(files: list[EvidenceFile], cap_tokens: int):
@@ -44,13 +67,38 @@ def fit_files(files: list[EvidenceFile], cap_tokens: int):
     return out, cut
 
 
+def missing_numbers(reply: EvidenceCheck, n_attributes: int) -> list[int]:
+    given = {r.attribute_number for r in reply.results}
+    return [n for n in range(1, n_attributes + 1) if n not in given]
+
+
 def _validator(n_attributes: int):
+    """Numbers that can never be right: the reply is rejected, and fails if the retry is too."""
+
     def check(reply: EvidenceCheck) -> None:
         numbers = [r.attribute_number for r in reply.results]
-        if any(n > n_attributes for n in numbers):
-            raise ReplyRejected(f"attribute_number must be between 1 and {n_attributes}")
-        if len(set(numbers)) != len(numbers):
-            raise ReplyRejected("give exactly one result per attribute")
+        invalid = sorted({n for n in numbers if not 1 <= n <= n_attributes})
+        if invalid:
+            raise ReplyRejected(
+                f"invalid attribute_number {invalid}: it must be between 1 and {n_attributes}"
+            )
+        repeated = sorted({n for n in numbers if numbers.count(n) > 1})
+        if repeated:
+            raise ReplyRejected(
+                f"attribute_number {repeated} appears more than once: give exactly one result per attribute"
+            )
+
+    return check
+
+
+def _ask_again_if_missing(n_attributes: int):
+    """A gap is worth one more try, but must not lose the results that were given."""
+
+    def check(reply: EvidenceCheck) -> str | None:
+        missing = missing_numbers(reply, n_attributes)
+        if not missing:
+            return None
+        return f"there is no result for attribute_number {missing}: give exactly one result per attribute"
 
     return check
 
@@ -64,8 +112,9 @@ class EvidenceChecker(Feature):
     def run(self, actor: Actor, sample: SampleInput) -> SampleSuggestion:
         self.authorize(actor)
         warnings: list[str] = []
-        readable = [f for f in sample.files if f.text.strip()]
-        for f in sample.files:
+        files = unique_names(sample.files)
+        readable = [f for f in files if f.text.strip()]
+        for f in files:
             if not f.text.strip():
                 warnings.append(f"No text could be read from '{f.name}' (images are not read)")
             for hit in find_injection(f.text):
@@ -83,26 +132,54 @@ class EvidenceChecker(Feature):
             ]
             return SampleSuggestion(sample_ref=sample.sample_ref, cells=cells, warnings=warnings)
 
-        sent, cut = fit_files(readable, self.client.settings.evidence_token_cap)
+        control_line = ""
+        if sample.control_title:
+            control_line = f"{sample.labels.control}: " + untrusted(
+                "CONTROL TITLE", sample.control_title
+            )
+        variables = {
+            **sample.labels.prompt_vars(),
+            "sample_ref": untrusted("SAMPLE REFERENCE", sample.sample_ref),
+            "control_line": control_line,
+            "attributes_block": untrusted("TEST ATTRIBUTES", numbered(sample.attributes)),
+            "evidence_block": "",
+        }
+        # the cap covers the whole input, so the files get what the rest leaves over
+        frame = self.prompts.get(self.prompt_name).render(untrusted_notice=PREAMBLE, **variables)
+        overhead = estimate_tokens(frame.system + frame.user) + sum(
+            estimate_tokens(untrusted(f"EVIDENCE FILE {f.name}", "")) + 1 for f in readable
+        )
+        room = max(self.client.settings.evidence_token_cap - overhead, 100)
+        sent, cut = fit_files(readable, room)
         if cut:
             warnings.append(
                 f"Evidence text was cut to fit {self.client.settings.evidence_token_cap:,} tokens: "
                 + ", ".join(cut)
             )
         blocks = "\n\n".join(untrusted(f"EVIDENCE FILE {f.name}", f.text) for f in sent)
-        control_line = f"Control: {sample.control_title}" if sample.control_title else ""
-        variables = {
-            **sample.labels.prompt_vars(),
-            "sample_ref": sample.sample_ref,
-            "control_line": control_line,
-            "attributes_block": numbered(sample.attributes),
-            "evidence_block": blocks,
-        }
+        variables["evidence_block"] = blocks
         result = self.call_model(
             actor, variables, record_type="sample", record_id=sample.sample_id or sample.sample_ref,
             validator=_validator(len(sample.attributes)),
+            retry_once_if=_ask_again_if_missing(len(sample.attributes)),
         )  # fmt: skip
         cells = self._verify(result.value, sample, sent)
+        check = NumberCheck(
+            sample.sample_ref, *sample.attributes, *[f.text for f in sent],
+            extra={str(n) for n in range(1, len(sample.attributes) + 1)},
+        )  # fmt: skip
+        for cell in cells:
+            if not cell.unsupported and check.bad(cell.reason):
+                cell.reason = WITHHELD
+                warnings.append(
+                    f"Attribute {cell.attribute_number}: the reason was withheld (number not in the evidence)"
+                )
+        missing = missing_numbers(result.value, len(sample.attributes))
+        if missing:
+            warnings.append(
+                f"The AI gave no result for attribute(s) {', '.join(map(str, missing))}; "
+                'marked "Can\'t tell"'
+            )
         return SampleSuggestion(
             sample_ref=sample.sample_ref, cells=cells, warnings=warnings, **self.run_info(result)
         )

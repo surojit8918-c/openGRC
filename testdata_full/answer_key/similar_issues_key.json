@@ -1,0 +1,92 @@
+{
+  "q-paid-before-approval": {
+    "expected_issue_id": "P1"
+  },
+  "q-duplicate-invoices": {
+    "expected_issue_id": "P2"
+  },
+  "q-unknown-vendors": {
+    "expected_issue_id": "P3"
+  },
+  "q-terminated-staff": {
+    "expected_issue_id": "P4"
+  },
+  "q-enter-and-approve": {
+    "expected_issue_id": "P6"
+  },
+  "q-bank-changes": {
+    "expected_issue_id": "P7"
+  },
+  "q-s01": {
+    "expected_issue_id": "s01"
+  },
+  "q-s02": {
+    "expected_issue_id": "s02"
+  },
+  "q-s03": {
+    "expected_issue_id": "s03"
+  },
+  "q-s04": {
+    "expected_issue_id": "s04"
+  },
+  "q-s05": {
+    "expected_issue_id": "s05"
+  },
+  "q-s06": {
+    "expected_issue_id": "s06"
+  },
+  "q-s07": {
+    "expected_issue_id": "s07"
+  },
+  "q-s08": {
+    "expected_issue_id": "s08"
+  },
+  "q-s09": {
+    "expected_issue_id": "s09"
+  },
+  "q-s10": {
+    "expected_issue_id": "s10"
+  },
+  "q-s11": {
+    "expected_issue_id": "s11"
+  },
+  "q-s12": {
+    "expected_issue_id": "s12"
+  },
+  "q-s13": {
+    "expected_issue_id": "s13"
+  },
+  "q-s14": {
+    "expected_issue_id": "s14"
+  },
+  "q-s15": {
+    "expected_issue_id": "s15"
+  },
+  "q-s16": {
+    "expected_issue_id": "s16"
+  },
+  "q-s17": {
+    "expected_issue_id": "s17"
+  },
+  "q-s18": {
+    "expected_issue_id": "s18"
+  },
+  "q-s19": {
+    "expected_issue_id": "s19"
+  },
+  "q-s20": {
+    "expected_issue_id": "s20"
+  },
+  "q-s21": {
+    "expected_issue_id": "s21"
+  },
+  "q-s22": {
+    "expected_issue_id": "s22"
+  },
+  "q-s23": {
+    "expected_issue_id": "s23"
+  },
+  "q-s24": {
+    "expected_issue_id": "s24"
+  }
+}

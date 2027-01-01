@@ -13,6 +13,7 @@ class ControlInput(BaseModel):
     nature: str = "Preventive"
     method: str = "Manual"
     owner_name: str = ""
+    key_control: bool = False
     risks: list[RiskBrief] = Field(default_factory=list)
     labels: Labels = Field(default_factory=Labels)
 

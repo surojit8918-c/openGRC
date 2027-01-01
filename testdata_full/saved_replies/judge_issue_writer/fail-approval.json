@@ -1,0 +1,8 @@
+{
+  "condition": 5,
+  "criteria": 5,
+  "cause": 5,
+  "effect": 5,
+  "recommendation": 5,
+  "reason": "Matches the reference."
+}

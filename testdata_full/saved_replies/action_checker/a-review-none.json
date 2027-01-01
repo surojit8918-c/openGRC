@@ -1,0 +1,13 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "plan.txt",
+      "quote": "We intend to complete the review next quarter."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

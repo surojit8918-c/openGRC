@@ -254,3 +254,19 @@ def test_groq_transport_sends_strict_json_schema_and_maps_errors():
     transport._client = Stub(groq.APITimeoutError(request=request))
     with pytest.raises(AITimeout):
         transport.chat(call)
+
+
+def test_a_daily_limit_fails_at_once_instead_of_waiting(make_client, sleeps):
+    client, transport, runlog = make_client([AIRateLimited(3600.0), GOOD])
+    with pytest.raises(AIRateLimited) as exc:
+        client.generate(request())
+    assert sleeps == [] and len(transport.calls) == 1 and "60 minutes" in str(exc.value)
+    assert runlog.runs[0].result == "rate_limited"
+
+
+def test_waits_are_reported(make_client):
+    client, _, _ = make_client([AIRateLimited(7.0), GOOD])
+    seen = []
+    client.on_wait = lambda seconds, why: seen.append(seconds)
+    client.generate(request())
+    assert seen == [7.0]

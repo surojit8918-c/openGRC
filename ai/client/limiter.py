@@ -39,6 +39,8 @@ class RateLimiter:
         self._sleep = sleep
         self._tickets: list[Ticket] = []
         self._lock = threading.Lock()
+        self.on_wait: Callable[[float, str], None] | None = None  # progress messages
+        self.waited_s = 0.0  # total time spent pacing, for the eval timer
 
     def acquire(self, tokens: int) -> Ticket:
         if tokens > self.tpm:
@@ -53,4 +55,7 @@ class RateLimiter:
                     self._tickets.append(ticket)
                     return ticket
                 wait = max(0.05, self._tickets[0].ts + WINDOW_S - now)
+            if self.on_wait and wait >= 1:
+                self.on_wait(wait, "pacing under the per-minute limit")
             self._sleep(wait)
+            self.waited_s += wait

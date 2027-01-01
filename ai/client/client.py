@@ -10,10 +10,11 @@ Also: token estimate and pacing under the per-minute limits, and the dev cache.
 
 from __future__ import annotations
 
+import math
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -23,13 +24,17 @@ from ai.client.limiter import RateLimiter
 from ai.client.runlog import AIRun, JsonlRunLog, RunLog
 from ai.client.schema import to_strict_schema
 from ai.client.transport import ChatCall, GroqTransport, RawReply, Transport
+from ai.client.usage import UsageLedger
 from ai.common.errors import (
     AIDisabled,
     AIError,
     AIInvalidReply,
     AINotConfigured,
+    AIQuotaExhausted,
     AIRateLimited,
+    AIRejectedJSON,
     AIUnavailable,
+    ReplyRejected,
 )
 from ai.common.settings import AISettings
 from ai.common.tokens import estimate_tokens
@@ -52,6 +57,9 @@ class AIRequest(Generic[T]):
     user_id: str = ""
     max_output_tokens: int = 1500
     validator: Callable[[T], None] | None = None  # raise ReplyRejected to trigger the retry
+    # Returns a reason to ask once more, or None. Unlike `validator`, a second reply that still
+    # has the problem is accepted, and the feature deals with the gap.
+    retry_once_if: Callable[[T], str | None] | None = None
 
 
 @dataclass
@@ -86,9 +94,14 @@ class AIClient:
         cache: DiskCache | None = None,
         limiter: RateLimiter | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        usage: UsageLedger | None = None,
     ):
         self.settings = settings
         self._transport = transport
+        # only real Groq calls spend the budget; fake transports pass a ledger if a test needs one
+        if usage is None and transport is None:
+            usage = UsageLedger(settings.runlog_path.with_name("token_usage.jsonl"))
+        self.usage = usage
         self.runlog: RunLog = runlog or JsonlRunLog(settings.runlog_path)
         self.cache = (
             cache
@@ -99,6 +112,9 @@ class AIClient:
             settings.requests_per_minute, settings.tokens_per_minute, sleep=sleep
         )
         self._sleep = sleep
+        self._retry_reason = ""
+        self.on_wait: Callable[[float, str], None] | None = None
+        self.retry_waited_s = 0.0  # time spent waiting after HTTP 429
 
     # -- status -----------------------------------------------------------------------
     @property
@@ -140,6 +156,7 @@ class AIClient:
         raw_text = ""
         attempts = 0
         cached = False
+        self._retry_reason = ""
         try:
             if self.cache is not None:
                 hit = self.cache.get(key)
@@ -155,7 +172,14 @@ class AIClient:
 
             for attempt in (1, 2):
                 attempts = attempt
-                reply = self._call(transport, req, messages, schema_dict, schema_name)
+                try:
+                    reply = self._call(transport, req, messages, schema_dict, schema_name)
+                except AIRejectedJSON as exc:  # an invalid reply too: same single retry
+                    if attempt == 2:
+                        raise AIInvalidReply(str(exc)) from exc
+                    # usually the reply limit ran out mid-JSON (reasoning counts towards it)
+                    req = replace(req, max_output_tokens=req.max_output_tokens * 3 // 2)
+                    continue
                 in_tok += reply.input_tokens
                 out_tok += reply.output_tokens
                 raw_text = reply.text
@@ -163,8 +187,11 @@ class AIClient:
                     value = req.schema.model_validate_json(reply.text)
                     if req.validator:
                         req.validator(value)
+                    if attempt == 1 and req.retry_once_if and (reason := req.retry_once_if(value)):
+                        raise ReplyRejected(reason)
                 except ValueError as exc:  # ValidationError and ReplyRejected
                     reason = _describe(exc)
+                    self._retry_reason = self._retry_reason or reason[:300]
                     if attempt == 2:
                         raise AIInvalidReply(reason) from exc
                     messages = messages + [
@@ -178,15 +205,22 @@ class AIClient:
                     ]
                     continue
                 if self.cache is not None:
-                    self.cache.put(key, {"text": reply.text})
+                    try:
+                        self.cache.put(key, {"text": reply.text})
+                    except OSError:
+                        pass  # a full or read-only disk must not lose a good reply
                 return self._finish(req, run_id, started, value, raw_text, in_tok, out_tok,
                                     cached, attempts)  # fmt: skip
             raise AIInvalidReply("no valid reply")  # pragma: no cover (loop always returns/raises)
         except AIError as exc:
             result = "rate_limited" if isinstance(exc, AIRateLimited) else "failed"
             self._log(req, run_id, started, in_tok, out_tok, result, raw_text or str(exc),
-                      cached, str(exc))  # fmt: skip
+                      cached, str(exc), attempts)  # fmt: skip
             raise
+        except Exception as exc:  # anything unforeseen is still logged and shown as unavailable
+            self._log(req, run_id, started, in_tok, out_tok, "failed", raw_text or str(exc), cached,
+                      f"{type(exc).__name__}: {exc}", attempts)  # fmt: skip
+            raise AIUnavailable(f"{type(exc).__name__}: {exc}") from exc
 
     # -- internals --------------------------------------------------------------------
     def _call(self, transport, req, messages, schema_dict, schema_name) -> RawReply:
@@ -203,32 +237,52 @@ class AIClient:
                 "record_type": req.record_type,
             },
         )
+        if self.usage is not None:
+            self.usage.check(req.model, estimate, self.settings.tokens_per_day)
         for retry in range(self.settings.max_rate_limit_retries + 1):
             ticket = self.limiter.acquire(estimate)
             try:
                 reply = transport.chat(call)
             except AIRateLimited as exc:
+                if exc.retry_after and exc.retry_after > self.settings.max_retry_wait_s:
+                    # a long wait means a daily limit: retrying in a minute cannot help
+                    raise AIQuotaExhausted(
+                        exc.retry_after,
+                        f"Groq asks to wait {exc.retry_after / 60:.0f} minutes (daily limit is likely used up)",
+                    ) from exc
                 if retry == self.settings.max_rate_limit_retries:
                     raise AIRateLimited(
                         exc.retry_after, "Groq rate limit, retries used up"
                     ) from exc
-                wait = exc.retry_after if exc.retry_after is not None else 2.0 * (retry + 1)
-                self._sleep(min(wait, self.settings.max_retry_wait_s))
+                wait = exc.retry_after
+                if wait is None or not math.isfinite(wait) or wait < 0:  # unusable header
+                    wait = 2.0 * (retry + 1)
+                wait = min(wait, self.settings.max_retry_wait_s)
+                if self.on_wait:
+                    self.on_wait(wait, "Groq returned 429")
+                self._sleep(wait)
+                self.retry_waited_s += wait
                 continue
             except AIError:
                 raise
             except Exception as exc:  # unexpected SDK or network error
                 raise AIUnavailable(str(exc)) from exc
             ticket.settle(reply.input_tokens + reply.output_tokens)
+            if self.usage is not None:  # rejected replies cost tokens too
+                self.usage.add(req.model, reply.input_tokens + reply.output_tokens)
             return reply
         raise AIUnavailable("unreachable")  # pragma: no cover
 
     def _finish(self, req, run_id, started, value, raw_text, in_tok, out_tok, cached, attempts):
-        duration = self._log(req, run_id, started, in_tok, out_tok, "ok", raw_text, cached, "")
+        duration = self._log(
+            req, run_id, started, in_tok, out_tok, "ok", raw_text, cached, "", attempts
+        )
         return AIResult(value, run_id, req.model, req.prompt_version, in_tok, out_tok, cached,
                         attempts, duration)  # fmt: skip
 
-    def _log(self, req, run_id, started, in_tok, out_tok, result, raw, cached, error) -> int:
+    def _log(
+        self, req, run_id, started, in_tok, out_tok, result, raw, cached, error, attempts=1
+    ) -> int:
         duration = int((time.perf_counter() - started) * 1000)
         self.runlog.record(
             AIRun(
@@ -246,6 +300,8 @@ class AIClient:
                 user_id=req.user_id,
                 cached=cached,
                 error=error,
+                attempts=attempts,
+                retry_reason=self._retry_reason,
             )
         )
         return duration

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
+
 from ai.common.errors import ReplyRejected
 from ai.common.feature import Feature
 from ai.common.format import bullets, numbered, risks_block, untrusted
 from ai.common.permissions import Actor
 from ai.issue_writer.models import FailedTestInput, IssueDraft, IssueSuggestion
+from ai.safety.injection import clean_fields
 from ai.safety.numbers import allowed_from, ratio_pairs, unsupported_numbers
 from ai.safety.text import plain
 
@@ -53,7 +56,12 @@ def make_validator(data: FailedTestInput):
             raise ReplyRejected(f"the condition must state the count '{n} of {total}'")
         bad = unsupported_numbers(text, allowed)
         if bad:
-            raise ReplyRejected(f"numbers not found in the input: {bad}")
+            where = [
+                x.strip()
+                for x in re.split(r"(?<=[.!?])\s+", text)
+                if unsupported_numbers(x, allowed)
+            ]
+            raise ReplyRejected(f"numbers not found in the input: {bad}, in: {where[:2]}")
 
     return check
 
@@ -66,13 +74,21 @@ class IssueWriter(Feature):
 
     def run(self, actor: Actor, data: FailedTestInput) -> IssueSuggestion:
         self.authorize(actor)
+        data = data.model_copy(deep=True)
+        removed = clean_fields(
+            [
+                (data, "control_description", "control description"),
+                (data, "population", "population"),
+            ]
+            + [(e, "note", f"note on {e.sample_ref}") for e in data.exceptions]
+        )
         facts = "\n".join(
             [
                 f"Count line: {count_line(data)}",
                 f"Samples with an exception: {data.exception_sample_count}",
                 f"Sample size: {data.sample_size}",
                 f"Population: {data.population or '(not given)'}",
-                f"Control owner: {data.control_owner}",
+                f"{data.labels.control} owner: {data.control_owner}",
                 "Cause stated in the input: " + (data.known_cause or "none"),
             ]
         )
@@ -86,10 +102,10 @@ class IssueWriter(Feature):
         )
         variables = {
             **data.labels.prompt_vars(),
-            "facts_block": facts,
+            "facts_block": untrusted("FACTS", facts),
             "control_block": untrusted("CONTROL", control_text),
             "risks_block": untrusted("RISKS", risks_block(data.risks)),
-            "attributes_block": numbered(data.attributes),
+            "attributes_block": untrusted("TEST ATTRIBUTES", numbered(data.attributes)),
             "exceptions_block": untrusted("EXCEPTIONS", exceptions),
             "severities": ", ".join(data.severities),
         }
@@ -100,4 +116,4 @@ class IssueWriter(Feature):
         fields = plain(result.value.model_dump())
         if not data.known_cause.strip():  # code, not the model, decides when a cause is known
             fields["cause"] = f"To be confirmed with {data.control_owner}"
-        return IssueSuggestion(**fields, **self.run_info(result))
+        return IssueSuggestion(**fields, warnings=removed, **self.run_info(result))

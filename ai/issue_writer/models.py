@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 from ai.common.domain import DEFAULT_SEVERITIES
 from ai.common.models import Labels, RiskBrief, SuggestionBase
@@ -19,13 +19,21 @@ class FailedTestInput(BaseModel):
     control_owner: str  # business user who owns the control
     frequency: str = ""
     risks: list[RiskBrief] = Field(default_factory=list)
-    attributes: list[str]
-    exceptions: list[ExceptionItem]
+    attributes: list[str] = Field(min_length=1)
+    exceptions: list[ExceptionItem] = Field(min_length=1)
     population: str = ""
     sample_size: int = Field(ge=1)
     known_cause: str = ""  # only set when the input really shows a cause
     severities: list[str] = Field(default_factory=lambda: list(DEFAULT_SEVERITIES))
     labels: Labels = Field(default_factory=Labels)
+
+    @model_validator(mode="after")
+    def _counts_are_possible(self):
+        if self.exception_sample_count > self.sample_size:
+            raise ValueError(
+                f"{self.exception_sample_count} samples have exceptions but the sample size is {self.sample_size}"
+            )
+        return self
 
     @computed_field  # type: ignore[prop-decorator]
     @property

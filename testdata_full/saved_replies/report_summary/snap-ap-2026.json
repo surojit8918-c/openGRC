@@ -1,0 +1,54 @@
+{
+  "sentences": [
+    {
+      "text": "The audit covered the accounts payable process for January to June 2026, including vendor setup, purchasing, invoice processing and payments.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit tested 6 controls using 118 samples and recorded 9 exceptions; 4 controls were effective and 2 were ineffective.",
+      "issue_refs": []
+    },
+    {
+      "text": "Issue ISS-1 is rated High and remains open: 7 payments were released before the manager had approved them, which weakens the main control over cash leaving the company.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "Issue ISS-2 is rated Medium and remains open: 6 duplicate payments were found, which shows the system block on repeated invoice numbers did not stop every case.",
+      "issue_refs": [
+        "ISS-2"
+      ]
+    },
+    {
+      "text": "Issue ISS-3 is rated Low and has been closed after the vendor list change report was reviewed.",
+      "issue_refs": [
+        "ISS-3"
+      ]
+    },
+    {
+      "text": "1 overdue action (ACT-2) is linked to ISS-1 and needs prompt attention from its owner.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "Taken together, 3 issues were raised: 1 High, 1 Medium and 1 Low, and 2 of them are still open.",
+      "issue_refs": [
+        "ISS-1",
+        "ISS-2",
+        "ISS-3"
+      ]
+    },
+    {
+      "text": "Management should prioritise closing the open issues, confirm that the approval and duplicate-invoice controls operate every day, and re-test them before the next reporting cycle.",
+      "issue_refs": []
+    },
+    {
+      "text": "Core controls over vendor setup and payment release were found to be effective in the areas tested, but the exceptions above show that preventive controls on invoices need strengthening.",
+      "issue_refs": []
+    }
+  ],
+  "overall_rating": "Needs improvement",
+  "rating_reason": "2 of the 6 controls tested were ineffective and the High issue is still open."
+}

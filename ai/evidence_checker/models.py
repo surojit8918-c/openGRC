@@ -17,14 +17,16 @@ class EvidenceFile(BaseModel):
 class SampleInput(BaseModel):
     sample_id: str = ""
     sample_ref: str
-    attributes: list[str]
+    attributes: list[str] = Field(min_length=1)
     files: list[EvidenceFile] = Field(default_factory=list)
     control_title: str = ""
     labels: Labels = Field(default_factory=Labels)
 
 
 class AttributeResult(BaseModel):
-    attribute_number: int = Field(ge=1, description="Number of the attribute, starting at 1")
+    attribute_number: int = Field(
+        ge=1, strict=True, description="Number of the attribute, starting at 1"
+    )  # strict: "1", 1.0 and true are not attribute numbers
     verdict: Verdict
     quote: str = Field(description="Exact words copied from the file; empty for Can't tell")
     source_file: str = Field(description="File name the quote came from; empty for Can't tell")

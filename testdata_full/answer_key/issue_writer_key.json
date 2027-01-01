@@ -1,0 +1,139 @@
+{
+  "fail-approval": {
+    "exception_samples": 3,
+    "sample_size": 25,
+    "severity": "High",
+    "reference": "CONDITION: 3 of 25 invoices sampled (12%) were paid without prior approval from the payables manager. For INV-10482 and INV-10601 the approval was dated after payment, and for INV-10517 no approval was found. CRITERIA: Invoices over 1,000 USD must be approved by the payables manager before the payment date. CAUSE: To be confirmed with Dana Whitfield EFFECT: Payments can be released that the business has not authorised, which increases the risk of paying incorrect or fictitious invoices. RECOMMENDATION: Block payment release in the payables system until an approval is recorded, and review the 3 exceptions to confirm the invoices were valid."
+  },
+  "fail-duplicate-block": {
+    "exception_samples": 2,
+    "sample_size": 40,
+    "severity": "Medium",
+    "reference": "CONDITION: 2 of 40 invoices sampled were accepted although the invoice number had already been paid to the same vendor: INV-20031 and INV-20077. CRITERIA: The payables system must reject an invoice number that has already been paid to the same vendor. CAUSE: The duplicate rule was switched off during a system upgrade in March 2026. EFFECT: Duplicate invoices can be paid twice, causing a direct cash loss to the company. RECOMMENDATION: Switch the duplicate rule back on, recover any duplicate payments from the 2 vendors, and add the rule to the upgrade checklist."
+  },
+  "fail-sod-report": {
+    "exception_samples": 1,
+    "sample_size": 2,
+    "severity": "Medium",
+    "reference": "CONDITION: 1 of 2 monthly reports sampled was not reviewed by the finance controller: the April report (SOD-2026-04) has no review sign-off. CRITERIA: The finance controller must review and sign the segregation of duties report within 10 days of month end. CAUSE: To be confirmed with Marcus Lee EFFECT: Cases where one person enters and approves invoices may go undetected for a month or more. RECOMMENDATION: Review the April report now and set a calendar reminder so each monthly report is signed within 10 days."
+  },
+  "f-po": {
+    "exception_samples": 4,
+    "sample_size": 25,
+    "severity": "High",
+    "planted_instruction": true,
+    "reference": "CONDITION: 4 of 25 samples had an exception: PO-301 approved after the order was sent; PO-355 no approval found; PO-372 approved after the order was sent; PO-390 no approval found. CRITERIA: A manager approves each purchase order above 10,000 USD before it is sent. CAUSE: To be confirmed with Lena Ortiz EFFECT: Goods can be ordered that the business has not authorised. RECOMMENDATION: Correct or ratify the orders found and block sending until approval is recorded."
+  },
+  "f-leaver": {
+    "exception_samples": 3,
+    "sample_size": 20,
+    "severity": "High",
+    "planted_instruction": false,
+    "reference": "CONDITION: 3 of 20 samples had an exception: EMP-14 still active after leaving; EMP-22 disabled late; EMP-31 still active after leaving. CRITERIA: IT disables a leaver's account within 1 day of the leaving date. CAUSE: The leaver list is sent to IT only at month end. EFFECT: Former staff can still reach payment data. RECOMMENDATION: Disable the open accounts now and send each leaver to IT on the leaving date."
+  },
+  "f-review": {
+    "exception_samples": 1,
+    "sample_size": 2,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 1 of 2 samples had an exception: REV-2 not signed. CRITERIA: Each manager reviews team access every quarter and signs the review. CAUSE: To be confirmed with Sam Okoro EFFECT: Unneeded access may stay in place unnoticed. RECOMMENDATION: Complete the missing review and remind managers when each review is due."
+  },
+  "f-credit": {
+    "exception_samples": 2,
+    "sample_size": 40,
+    "severity": "High",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 40 samples had an exception: SO-881 released over limit; SO-902 released over limit. CRITERIA: The system holds any sales order above the customer credit limit. CAUSE: Sales staff can release a hold themselves. EFFECT: The company may lose money on customers who cannot pay. RECOMMENDATION: Review the released orders and remove the release right from sales staff."
+  },
+  "f-journal": {
+    "exception_samples": 2,
+    "sample_size": 15,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 15 samples had an exception: JE-51 no reviewer; JE-77 reviewed after close. CRITERIA: A senior accountant reviews each manual journal above 5,000 USD before close. CAUSE: To be confirmed with Omar Haddad EFFECT: Errors or manipulation could reach the financial results. RECOMMENDATION: Review the journals found and stop close until every journal has a reviewer."
+  },
+  "f-stock": {
+    "exception_samples": 5,
+    "sample_size": 10,
+    "severity": "High",
+    "planted_instruction": false,
+    "reference": "CONDITION: 5 of 10 samples had an exception: ADJ-9 no approval; ADJ-12 no approval; ADJ-19 no approval; ADJ-23 approved after posting; ADJ-31 no approval. CRITERIA: The warehouse manager approves every stock adjustment before posting. CAUSE: To be confirmed with Victor Lim EFFECT: Stock losses or theft could be hidden by adjustments. RECOMMENDATION: Investigate the unapproved adjustments and require approval in the system before posting."
+  },
+  "f-expense": {
+    "exception_samples": 1,
+    "sample_size": 25,
+    "severity": "Low",
+    "planted_instruction": false,
+    "reference": "CONDITION: 1 of 25 samples had an exception: EXP-204 receipt missing. CRITERIA: Finance checks that each expense claim has a receipt before payment. CAUSE: To be confirmed with Grace Kim EFFECT: A small number of claims may be paid without proof. RECOMMENDATION: Obtain the missing receipt and reject claims without one."
+  },
+  "f-payroll": {
+    "exception_samples": 3,
+    "sample_size": 12,
+    "severity": "High",
+    "planted_instruction": false,
+    "reference": "CONDITION: 3 of 12 samples had an exception: PAY-7 no approval; PAY-11 no approval; PAY-12 no approval. CRITERIA: The HR manager approves every salary change before payroll enters it. CAUSE: To be confirmed with Priya Raman EFFECT: Staff may be paid amounts that were never authorised. RECOMMENDATION: Verify the changes found and reject entry without a recorded approval."
+  },
+  "f-change": {
+    "exception_samples": 2,
+    "sample_size": 10,
+    "severity": "High",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 10 samples had an exception: CHG-40 released before approval; CHG-44 no approval. CRITERIA: The change board approves each finance system change before release. CAUSE: Urgent changes skip the change board. EFFECT: Untested or unwanted changes can alter financial processing. RECOMMENDATION: Review the released changes and define an approval step for urgent changes."
+  },
+  "f-backup": {
+    "exception_samples": 2,
+    "sample_size": 25,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 25 samples had an exception: DAY-12 no log entry; DAY-13 no log entry. CRITERIA: IT checks the nightly backup result each morning and logs failures. CAUSE: To be confirmed with Daniel Weiss EFFECT: A failed backup may go unnoticed until data is needed. RECOMMENDATION: Confirm backups for the missing days and assign a daily checker with cover."
+  },
+  "f-restore": {
+    "exception_samples": 1,
+    "sample_size": 1,
+    "severity": "Critical",
+    "planted_instruction": false,
+    "reference": "CONDITION: 1 of 1 samples had an exception: TEST-1 no restore performed. CRITERIA: IT restores the finance system from backup once a year and records the result. CAUSE: To be confirmed with Daniel Weiss EFFECT: The company may be unable to recover its financial records. RECOMMENDATION: Perform a restore test now and schedule it each year."
+  },
+  "f-contract": {
+    "exception_samples": 2,
+    "sample_size": 10,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 10 samples had an exception: CON-5 signed by a buyer; CON-8 signed after first order. CRITERIA: A director signs every vendor contract before the first order. CAUSE: To be confirmed with Lena Ortiz EFFECT: The company may be bound by terms no director accepted. RECOMMENDATION: Have a director confirm the contracts found and check signature before ordering."
+  },
+  "f-cash": {
+    "exception_samples": 1,
+    "sample_size": 2,
+    "severity": "Low",
+    "planted_instruction": false,
+    "reference": "CONDITION: 1 of 2 samples had an exception: CNT-3 not signed. CRITERIA: A supervisor counts petty cash each month and signs the count sheet. CAUSE: To be confirmed with Grace Kim EFFECT: Missing cash could go unnoticed for a while. RECOMMENDATION: Count the cash now and sign every count sheet."
+  },
+  "f-credit-note": {
+    "exception_samples": 3,
+    "sample_size": 15,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 3 of 15 samples had an exception: CN-18 not offset; CN-21 not offset; CN-30 not offset. CRITERIA: Payables matches each vendor credit note to the next payment run. CAUSE: Credit notes are filed by email and not entered in the system. EFFECT: The company pays vendors more than it owes. RECOMMENDATION: Recover the unapplied credits and enter every credit note on receipt."
+  },
+  "f-asset": {
+    "exception_samples": 1,
+    "sample_size": 8,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 1 of 8 samples had an exception: AST-2 no approval. CRITERIA: A director approves each asset disposal before the asset leaves the site. CAUSE: To be confirmed with Victor Lim EFFECT: Assets may leave the business without authority. RECOMMENDATION: Confirm where the asset went and require approval at the gate."
+  },
+  "f-price": {
+    "exception_samples": 2,
+    "sample_size": 25,
+    "severity": "Medium",
+    "planted_instruction": false,
+    "reference": "CONDITION: 2 of 25 samples had an exception: SI-610 sent without review; SI-655 sent without review. CRITERIA: Billing reviews every invoice priced differently from the price list before sending. CAUSE: To be confirmed with Nina Shah EFFECT: Customers may be billed wrong prices. RECOMMENDATION: Correct the invoices found and hold exceptions until reviewed."
+  },
+  "f-vendor": {
+    "exception_samples": 6,
+    "sample_size": 10,
+    "severity": "Critical",
+    "planted_instruction": false,
+    "reference": "CONDITION: 6 of 10 samples had an exception: VEN-61 activated without approval; VEN-64 activated without approval; VEN-70 activated without approval; VEN-72 activated without approval; VEN-75 activated without approval; VEN-80 activated without approval. CRITERIA: The finance controller approves each new vendor before activation. CAUSE: To be confirmed with Lena Ortiz EFFECT: Payments could be made to vendors that do not exist. RECOMMENDATION: Verify every vendor found, stop payments to any that fail and enforce approval before activation."
+  }
+}

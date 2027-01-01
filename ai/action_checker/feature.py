@@ -12,7 +12,8 @@ from ai.common.errors import ReplyRejected
 from ai.common.feature import Feature
 from ai.common.format import untrusted
 from ai.common.permissions import Actor
-from ai.evidence_checker.feature import fit_files
+from ai.evidence_checker.feature import fit_files, unique_names
+from ai.safety.claims import WITHHELD, NumberCheck
 from ai.safety.injection import find_injection
 from ai.safety.quotes import quote_in_text
 from ai.safety.text import plain
@@ -34,8 +35,9 @@ class ActionChecker(Feature):
     def run(self, actor: Actor, data: SubmissionInput) -> ActionCheckSuggestion:
         self.authorize(actor)
         warnings: list[str] = []
-        readable = [f for f in data.files if f.text.strip()]
-        for f in data.files:
+        files = unique_names(data.files)
+        readable = [f for f in files if f.text.strip()]
+        for f in files:
             if not f.text.strip():
                 warnings.append(f"No text could be read from '{f.name}'")
             for hit in find_injection(f.text):
@@ -53,11 +55,13 @@ class ActionChecker(Feature):
         evidence = "\n\n".join(untrusted(f"EVIDENCE FILE {f.name}", f.text) for f in sent)
         variables = {
             **data.labels.prompt_vars(),
-            "issue_title": data.issue_title,
-            "issue_condition": data.issue_condition,
-            "issue_recommendation": data.issue_recommendation,
-            "action_title": data.action_title,
-            "action_description": data.action_description or "(none)",
+            "issue_title": untrusted("ISSUE TITLE", data.issue_title),
+            "issue_condition": untrusted("ISSUE CONDITION", data.issue_condition),
+            "issue_recommendation": untrusted("RECOMMENDATION", data.issue_recommendation),
+            "action_title": untrusted("ACTION TITLE", data.action_title),
+            "action_description": untrusted(
+                "ACTION DESCRIPTION", data.action_description or "(none)"
+            ),
             "owner_note": untrusted("OWNER NOTE", data.owner_note or "(empty)"),
             "evidence_block": evidence or "(no readable evidence files)",
         }
@@ -68,8 +72,14 @@ class ActionChecker(Feature):
         texts = {f.name: f.text for f in sent}
         verified, unsupported = [], []
         for q in reply.quotes:
-            ok = q.source_file in texts and quote_in_text(q.quote, texts[q.source_file])
-            (verified if ok else unsupported).append(q)
+            # accept any casing of the name; if the name is wrong, find the file that has the quote
+            named = next((n for n in texts if n.casefold() in q.source_file.casefold()), "")
+            source = named if named and quote_in_text(q.quote, texts[named]) else next(
+                (n for n, t in texts.items() if quote_in_text(q.quote, t)), "")  # fmt: skip
+            if source:
+                verified.append(q.model_copy(update={"source_file": source}))
+            else:
+                unsupported.append(q)
 
         verdict, still_missing = reply.verdict, list(reply.still_missing)
         if verdict == "Fixes it" and not verified:  # fail closed: no verified proof, no "Fixes it"
@@ -81,10 +91,20 @@ class ActionChecker(Feature):
                 f"{len(unsupported)} quote(s) were not found word for word and were dropped"
             )
 
+        check = NumberCheck(
+            data.issue_title, data.issue_condition, data.issue_recommendation, data.action_title,
+            data.action_description, data.owner_note, *[f.text for f in sent],
+        )  # fmt: skip
+        reason = reply.reason
+        if check.bad(reason, *still_missing):
+            reason = WITHHELD if check.bad(reason) else reason
+            still_missing = [WITHHELD if check.bad(x) else x for x in still_missing]
+            warnings.append("Text with a number that is not in the data was withheld")
+
         fields = plain(
             {
                 "verdict": verdict,
-                "reason": reply.reason,
+                "reason": reason,
                 "quotes": [VerifiedQuote(**q.model_dump()).model_dump() for q in verified],
                 "still_missing": still_missing,
                 "unsupported_quotes": [q.model_dump() for q in unsupported],

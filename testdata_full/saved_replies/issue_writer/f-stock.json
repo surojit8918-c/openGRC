@@ -1,0 +1,10 @@
+{
+  "title": "Stock adjustment approval failed",
+  "condition": "5 of 10 samples had an exception: ADJ-9 no approval; ADJ-12 no approval; ADJ-19 no approval; ADJ-23 approved after posting; ADJ-31 no approval.",
+  "criteria": "The warehouse manager approves every stock adjustment before posting.",
+  "cause": "To be confirmed with Victor Lim",
+  "effect": "Stock losses or theft could be hidden by adjustments.",
+  "recommendation": "Investigate the unapproved adjustments and require approval in the system before posting.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

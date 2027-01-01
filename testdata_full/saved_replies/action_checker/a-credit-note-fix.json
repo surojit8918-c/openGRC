@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "recovery.txt",
+      "quote": "CN-18, CN-21 and CN-30 were offset in the August payment run. Credit notes are now entered in the system on receipt and matched automatically."
+    }
+  ],
+  "still_missing": []
+}

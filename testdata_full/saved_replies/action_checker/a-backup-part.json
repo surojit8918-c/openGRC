@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "rota.txt",
+      "quote": "A backup checking rota has been drafted. No check log has been kept yet."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

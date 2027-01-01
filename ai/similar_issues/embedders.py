@@ -13,6 +13,8 @@ import math
 import re
 from typing import Protocol
 
+from ai.common.errors import AINotConfigured
+
 DIM = 384
 _STOP = {"a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "by", "is", "are", "was",
          "were", "be", "that", "with", "as", "at", "it", "this", "from", "than", "not"}  # fmt: skip
@@ -63,12 +65,16 @@ class SentenceTransformerEmbedder:
         return self._model.encode(texts, normalize_embeddings=True).tolist()
 
 
-def get_embedder(model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
-                 prefer_real: bool = True) -> Embedder:  # fmt: skip
-    """Real model if sentence-transformers is installed, otherwise the offline stand-in."""
-    if prefer_real:
-        try:
-            return SentenceTransformerEmbedder(model_name)
-        except ImportError:
-            pass
-    return HashingEmbedder()
+def get_embedder(
+    model_name: str = "sentence-transformers/all-MiniLM-L6-v2", *, allow_fallback: bool = False
+) -> Embedder:
+    """The real local model. The offline stand-in is used only when explicitly allowed, so the
+    app can never show weaker results without anyone knowing."""
+    try:
+        return SentenceTransformerEmbedder(model_name)
+    except ImportError as exc:
+        if allow_fallback:
+            return HashingEmbedder()
+        raise AINotConfigured(
+            "sentence-transformers is not installed: pip install -r requirements-embeddings.txt"
+        ) from exc

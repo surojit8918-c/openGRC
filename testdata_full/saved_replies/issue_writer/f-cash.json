@@ -1,0 +1,10 @@
+{
+  "title": "Surprise cash count failed",
+  "condition": "1 of 2 samples had an exception: CNT-3 not signed.",
+  "criteria": "A supervisor counts petty cash each month and signs the count sheet.",
+  "cause": "To be confirmed with Grace Kim",
+  "effect": "Missing cash could go unnoticed for a while.",
+  "recommendation": "Count the cash now and sign every count sheet.",
+  "severity": "Low",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

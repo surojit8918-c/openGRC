@@ -1,0 +1,10 @@
+{
+  "title": "Sales price exception review failed",
+  "condition": "2 of 25 samples had an exception: SI-610 sent without review; SI-655 sent without review.",
+  "criteria": "Billing reviews every invoice priced differently from the price list before sending.",
+  "cause": "To be confirmed with Nina Shah",
+  "effect": "Customers may be billed wrong prices.",
+  "recommendation": "Correct the invoices found and hold exceptions until reviewed.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

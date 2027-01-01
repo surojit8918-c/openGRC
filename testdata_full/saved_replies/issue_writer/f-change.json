@@ -1,0 +1,10 @@
+{
+  "title": "Change release approval failed",
+  "condition": "2 of 10 samples had an exception: CHG-40 released before approval; CHG-44 no approval.",
+  "criteria": "The change board approves each finance system change before release.",
+  "cause": "Urgent changes skip the change board.",
+  "effect": "Untested or unwanted changes can alter financial processing.",
+  "recommendation": "Review the released changes and define an approval step for urgent changes.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

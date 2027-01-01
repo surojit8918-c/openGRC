@@ -54,6 +54,8 @@ def phrase_matches(phrase: str, text: str) -> bool:
     """True if every content word of `phrase` appears (by stem) somewhere in `text`."""
     words = [w for w in tokens(phrase) if w not in _STOP]
     haystack = tokens(text)
+    if len(words) == 2 and any(t.startswith("".join(words)) for t in haystack):
+        return True  # "call back" written as "callback"
     return bool(words) and all(any(t.startswith(_stem(w)) for t in haystack) for w in words)
 
 

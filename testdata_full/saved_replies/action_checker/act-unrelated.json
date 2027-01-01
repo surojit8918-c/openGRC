@@ -1,0 +1,8 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "The attached file is a holiday rota and does not relate to the approval workflow.",
+  "still_missing": [
+    "Evidence that an approval workflow exists and is enabled"
+  ],
+  "quotes": []
+}

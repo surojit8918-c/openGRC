@@ -1,0 +1,1 @@
+Rubric: for each numbered required check, answer true only if at least one drafted attribute tests that same thing for this control, in any wording (for example "approval date is earlier than release date" covers "approved before release"). Answer false if the attributes only touch the same topic without testing it. Return one true/false per required check, in order.

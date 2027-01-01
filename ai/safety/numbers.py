@@ -19,9 +19,51 @@ _WORDS = {
     "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
     "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
-    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "hundred": 100,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90, "hundred": 100,
 }  # fmt: skip
-_WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.IGNORECASE)
+# "three-way match" and "two-step" are names, not counts
+_WORD_RE = re.compile(r"\b(" + "|".join(_WORDS) + r")\b(?!-[a-z])", re.IGNORECASE)
+# "one" is a count only directly before something that is counted
+_ONE = re.compile(
+    r"\bone\s+(?:(?:open|closed|overdue|high|medium|low|critical)\s+)?(?=(?:issue|action|exception|control|sample)\b)",
+    re.IGNORECASE,
+)
+
+
+_UNITS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+_TEENS = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+          "eighteen", "nineteen"]  # fmt: skip
+_TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+_BELOW_100 = (
+    rf"(?:(?:{'|'.join(_TENS)})(?:[- ](?:{'|'.join(_UNITS)}))?|{'|'.join(_TEENS + _UNITS)})"
+)
+# only compounds: "seventy-five", "one hundred and eighteen". Single words are handled by _WORDS.
+_COMPOUND = re.compile(
+    rf"\b(?:(?:{'|'.join(_UNITS)})[- ]hundred(?:(?:\s+and)?\s+{_BELOW_100})?"
+    rf"|(?:{'|'.join(_TENS)})[- ](?:{'|'.join(_UNITS)}))\b",
+    re.IGNORECASE,
+)
+
+
+def _value(words: str) -> int:
+    total = 0
+    for word in re.split(r"[- ]+", words.lower()):
+        if word in _UNITS:
+            total += _UNITS.index(word) + 1
+        elif word in _TEENS:
+            total += _TEENS.index(word) + 10
+        elif word in _TENS:
+            total += (_TENS.index(word) + 2) * 10
+        elif word == "hundred":
+            total *= 100
+    return total
+
+
+def words_to_digits(text: str) -> str:
+    """Plain hyphens, and spelled-out compound numbers written as digits."""
+    text = text.replace("\u2010", "-").replace("\u2011", "-")
+    return _COMPOUND.sub(lambda m: str(_value(m.group(0))), text)
 
 
 def canon(raw: str) -> str:
@@ -34,7 +76,7 @@ def canon(raw: str) -> str:
 
 
 def _strip(text: str) -> str:
-    text = _REF.sub(" ", text)
+    text = _REF.sub(" ", words_to_digits(text))
     return _ISO_DATE.sub(" ", text)
 
 
@@ -42,6 +84,7 @@ def numbers_in(text: str, *, include_years: bool = False) -> list[str]:
     stripped = _strip(text)
     found = [canon(m.group(0)) for m in _NUM.finditer(stripped)]
     found += [str(_WORDS[m.group(1).lower()]) for m in _WORD_RE.finditer(stripped)]
+    found += ["1"] * len(_ONE.findall(stripped))
     if not include_years:
         found = [n for n in found if not (_YEAR.fullmatch(n))]
     return found
@@ -57,6 +100,11 @@ def allowed_from(*texts: str) -> set[str]:
     for t in texts:
         out.update(numbers_in(t, include_years=True))
     return out
+
+
+def date_parts(*texts: str) -> set[str]:
+    """Day and month numbers of ISO dates, so "4 March" agrees with 2026-03-04."""
+    return {str(int(p)) for t in texts for d in _ISO_DATE.findall(t) for p in d.split("-")[1:]}
 
 
 def ratio_pairs(text: str) -> list[tuple[int, int]]:

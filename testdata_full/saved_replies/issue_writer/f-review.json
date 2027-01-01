@@ -1,0 +1,10 @@
+{
+  "title": "Quarterly access review failed",
+  "condition": "1 of 2 samples had an exception: REV-2 not signed.",
+  "criteria": "Each manager reviews team access every quarter and signs the review.",
+  "cause": "To be confirmed with Sam Okoro",
+  "effect": "Unneeded access may stay in place unnoticed.",
+  "recommendation": "Complete the missing review and remind managers when each review is due.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

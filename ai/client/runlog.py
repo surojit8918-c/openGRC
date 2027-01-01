@@ -33,7 +33,16 @@ class AIRun:
     disposition: str = "pending"
     cached: bool = False
     error: str = ""
+    attempts: int = 1
+    retry_reason: str = ""  # why the first reply was rejected
+    decided_by: str = ""  # who accepted, edited or discarded
+    decided_at: str = ""
     created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+
+
+def attribution(user_name: str) -> str:
+    """The label an accepted record shows."""
+    return f"AI-drafted, accepted by {user_name}"
 
 
 class RunLog(Protocol):
@@ -54,6 +63,8 @@ class MemoryRunLog:
         for run in self.runs:
             if run.run_id == run_id:
                 run.disposition = disposition
+                run.decided_by = user_id
+                run.decided_at = datetime.now(UTC).isoformat()
 
     def get(self, run_id: str) -> AIRun | None:
         return next((r for r in self.runs if r.run_id == run_id), None)
@@ -65,7 +76,15 @@ class JsonlRunLog:
 
     def _append(self, payload: dict) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # if an earlier write was cut off, start a new line so this record is not glued to it
+        if self.path.exists() and self.path.stat().st_size:
+            with self.path.open("rb") as fh:
+                fh.seek(-1, 2)
+                payload_prefix = "" if fh.read(1) == b"\n" else "\n"
+        else:
+            payload_prefix = ""
         with self.path.open("a", encoding="utf-8") as fh:
+            fh.write(payload_prefix)
             fh.write(json.dumps(payload) + "\n")
 
     def record(self, run: AIRun) -> None:
@@ -89,10 +108,28 @@ class JsonlRunLog:
         if not self.path.exists():
             return []
         runs: dict[str, dict] = {}
-        for line in self.path.read_text(encoding="utf-8").splitlines():
-            item = json.loads(line)
-            if item["event"] == "run":
-                runs[item["run_id"]] = item
-            elif item["run_id"] in runs:
-                runs[item["run_id"]]["disposition"] = item["disposition"]
+        for line in self.path.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                item = json.loads(line)
+                run_id = item["run_id"]
+                if item["event"] == "run":
+                    runs[run_id] = item
+                elif run_id in runs:
+                    runs[run_id]["disposition"] = item["disposition"]
+                    runs[run_id]["decided_by"] = item.get("user_id", "")
+                    runs[run_id]["decided_at"] = item.get("at", "")
+            except (ValueError, KeyError, TypeError):
+                continue  # skip a damaged line, keep every other record
         return list(runs.values())
+
+
+class TeeRunLog(MemoryRunLog):
+    """Keeps runs in memory for the eval summary and also writes them to the permanent log."""
+
+    def __init__(self, permanent: RunLog) -> None:
+        super().__init__()
+        self.permanent = permanent
+
+    def record(self, run: AIRun) -> None:
+        super().record(run)
+        self.permanent.record(run)

@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "procedure.txt",
+      "quote": "Urgent changes now need approval from a board member before release, enforced by the deployment tool. CHG-40 and CHG-44 were reviewed and accepted."
+    }
+  ],
+  "still_missing": []
+}

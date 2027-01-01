@@ -1,0 +1,10 @@
+{
+  "title": "Journal review failed",
+  "condition": "2 of 15 samples had an exception: JE-51 no reviewer; JE-77 reviewed after close.",
+  "criteria": "A senior accountant reviews each manual journal above 5,000 USD before close.",
+  "cause": "To be confirmed with Omar Haddad",
+  "effect": "Errors or manipulation could reach the financial results.",
+  "recommendation": "Review the journals found and stop close until every journal has a reviewer.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

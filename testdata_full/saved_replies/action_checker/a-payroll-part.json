@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "check.txt",
+      "quote": "The HR manager confirmed PAY-7, PAY-11 and PAY-12 as correct. Entry without approval is still possible."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

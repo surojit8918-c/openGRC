@@ -1,0 +1,82 @@
+{
+  "sentences": [
+    {
+      "text": "The audit covered this scope: Manual journals and fixed assets at month end.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit tested 6 controls using 48 samples and recorded 11 exceptions.",
+      "issue_refs": []
+    },
+    {
+      "text": "Issue ISS-1 is rated High and its status is Open.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "6 journals had no review.",
+      "issue_refs": [
+        "ISS-1"
+      ]
+    },
+    {
+      "text": "Issue ISS-2 is rated High and its status is Open.",
+      "issue_refs": [
+        "ISS-2"
+      ]
+    },
+    {
+      "text": "2 assets were disposed without approval.",
+      "issue_refs": [
+        "ISS-2"
+      ]
+    },
+    {
+      "text": "Issue ISS-3 is rated Medium and its status is Open.",
+      "issue_refs": [
+        "ISS-3"
+      ]
+    },
+    {
+      "text": "3 assets were missing from the register.",
+      "issue_refs": [
+        "ISS-3"
+      ]
+    },
+    {
+      "text": "The report records 3 overdue actions.",
+      "issue_refs": []
+    },
+    {
+      "text": "Management should agree an owner and a date for each open matter.",
+      "issue_refs": []
+    },
+    {
+      "text": "The audit team will follow up progress with the responsible managers.",
+      "issue_refs": []
+    },
+    {
+      "text": "Controls that operated as designed should continue to be performed and recorded.",
+      "issue_refs": []
+    },
+    {
+      "text": "Where exceptions were found, the underlying process needs attention rather than one-off fixes.",
+      "issue_refs": []
+    },
+    {
+      "text": "The results rest on the samples selected and do not guarantee every transaction is correct.",
+      "issue_refs": []
+    },
+    {
+      "text": "Senior managers are asked to review progress at their regular meetings.",
+      "issue_refs": []
+    },
+    {
+      "text": "Clear records make it easier to show that each control has been carried out.",
+      "issue_refs": []
+    }
+  ],
+  "overall_rating": "Unsatisfactory",
+  "rating_reason": "Reflects the severity and status of the issues."
+}

@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "config.txt",
+      "quote": "Purchase order release is blocked in production until a manager approval is recorded. Status: active since 2026-08-01. PO-301, PO-355, PO-372 and PO-390 were reviewed and ratified by the manager."
+    }
+  ],
+  "still_missing": []
+}

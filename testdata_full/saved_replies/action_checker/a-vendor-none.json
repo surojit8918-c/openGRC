@@ -1,0 +1,13 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "email.txt",
+      "quote": "Email: the team agrees approval is important and will try harder."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

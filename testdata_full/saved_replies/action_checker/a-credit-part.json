@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "ticket.txt",
+      "quote": "Change ticket raised to remove the release right from sales users. Status: not yet implemented; released orders have been reviewed."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

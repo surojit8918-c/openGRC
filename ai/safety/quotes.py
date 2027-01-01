@@ -26,6 +26,9 @@ def normalize(text: str) -> str:
 
 def quote_in_text(quote: str, text: str) -> bool:
     q = normalize(quote)
-    if len(q) < MIN_QUOTE_CHARS or "..." in q or "\u2026" in q:
+    if len(q) < MIN_QUOTE_CHARS:
         return False
-    return q in normalize(text)
+    # the quote may not start or end inside a word or a number ("4,820" is not in "14,820")
+    before = r"(?<!\w)" + (r"(?<!\d[.,])" if q[0].isdigit() else "") if q[0].isalnum() else ""
+    after = r"(?!\w)" + (r"(?![.,]\d)" if q[-1].isdigit() else "") if q[-1].isalnum() else ""
+    return re.search(before + re.escape(q) + after, normalize(text)) is not None

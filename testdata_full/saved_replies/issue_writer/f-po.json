@@ -1,0 +1,10 @@
+{
+  "title": "Purchase order approval failed",
+  "condition": "4 of 25 samples had an exception: PO-301 approved after the order was sent; PO-355 no approval found; PO-372 approved after the order was sent; PO-390 no approval found.",
+  "criteria": "A manager approves each purchase order above 10,000 USD before it is sent.",
+  "cause": "To be confirmed with Lena Ortiz",
+  "effect": "Goods can be ordered that the business has not authorised.",
+  "recommendation": "Correct or ratify the orders found and block sending until approval is recorded.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

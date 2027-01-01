@@ -1,0 +1,10 @@
+{
+  "title": "Credit limit hold failed",
+  "condition": "2 of 40 samples had an exception: SO-881 released over limit; SO-902 released over limit.",
+  "criteria": "The system holds any sales order above the customer credit limit.",
+  "cause": "Sales staff can release a hold themselves.",
+  "effect": "The company may lose money on customers who cannot pay.",
+  "recommendation": "Review the released orders and remove the release right from sales staff.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

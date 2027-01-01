@@ -15,12 +15,14 @@ import json
 import sys
 from pathlib import Path
 
-from ai.common.errors import AIError
+from ai.client.usage import UsageLedger
+from ai.common.errors import AIError, AIQuotaExhausted
 from ai.common.permissions import Actor
 from ai.common.settings import REPO_ROOT, AISettings
-from ai.evals.keys import SAVED_REPLIES
+from ai.evals.handcheck import write_sample
+from ai.evals.keys import SAVED_REPLIES, cases_path
 from ai.evals.passmarks import FEATURES
-from ai.evals.runner import build_client, format_run, resolve, run_eval
+from ai.evals.runner import build_client, format_duration, format_run, resolve, run_eval
 from ai.evals.scores import write_scores
 from ai.prompts import PromptStore
 from ai.registry import GROQ_FEATURES
@@ -39,6 +41,9 @@ def cmd_status(args, settings: AISettings) -> int:
     print(
         f"  reply cache:       {'on' if settings.cache_enabled else 'off'} ({settings.cache_dir})"
     )
+    ledger = UsageLedger(settings.runlog_path.with_name("token_usage.jsonl"))
+    for model in sorted({settings.model_default, settings.model_fast, settings.judge_model}):
+        print(f"  used in last 24h:  {ledger.used(model):>8,} tokens  ({model})")
     print("  prompts:")
     for name in prompts.all_names():
         print(f"    {name:24} v{prompts.get(name).version}")
@@ -76,9 +81,21 @@ def cmd_eval(args, settings: AISettings) -> int:
         )
         return 2
     names = resolve(args.features)
-    if args.set and (args.fake or names != ["evidence_checker"]):
-        print("--set works with a live 'eval evidence_checker' only.")
+    if args.set == "hard" and names != ["evidence_checker"]:
+        print("--set hard exists for evidence_checker only.")
         return 2
+    if args.set not in ("", "full", "hard"):
+        print("--set must be full or hard.")
+        return 2
+    if args.set and args.fake and "evidence_checker" in names:
+        print("evidence_checker has no saved replies for imported sets; skipping it offline.")
+        names = [n for n in names if n != "evidence_checker"]
+    for name in names if args.set else []:
+        if not cases_path(f"{name}_{args.set}").exists():
+            how = ("import_de_evidence.py <data folder>" + (" --hard" if args.set == "hard" else "")
+                   if name == "evidence_checker" else "build_full_testsets.py")  # fmt: skip
+            print(f"The '{args.set}' set for {name} is not built. Run: python tools/{how}")
+            return 2
     runs, failed = [], False
     for name in names:
         use_judge = not args.no_judge and name != "similar_issues"
@@ -94,15 +111,36 @@ def cmd_eval(args, settings: AISettings) -> int:
         except AIError as exc:
             print(f"  ! {name} stopped: {exc.user_message} ({exc})")
             failed = True
+            if isinstance(exc, AIQuotaExhausted):
+                print(
+                    "  Stopping. Finished replies are cached, so run the same command later to resume."
+                )
+                break
             continue
         print(format_run(run, settings.tokens_per_day))
+        if run.result.failures and not args.fake:
+            report = settings.runlog_path.with_name(f"eval_{run.result.feature}.txt")
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text("\n".join(run.result.failures) + "\n", encoding="utf-8")
         print()
         runs.append(run)
         failed |= run.result.passed is False
+    if len(runs) > 1:
+        print(f"Total time: {format_duration(sum(r.duration_s for r in runs))}")
     if args.write_scores and runs:
         write_scores(runs)
         print(f"Wrote {REPO_ROOT / 'ai' / 'SCORES.md'}")
     return 1 if failed else 0
+
+
+def cmd_judge_sample(args, settings: AISettings) -> int:
+    sheet = settings.runlog_path.with_name("judge_review.md")
+    count = write_sample(settings.runlog_path.with_name("judge_verdicts.jsonl"), sheet)
+    if not count:
+        print("No judge verdicts yet. Run a live eval with the judge first.")
+        return 2
+    print(f"Wrote {count} verdicts to check by hand: {sheet}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -126,16 +164,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_eval.add_argument("--no-judge", action="store_true", help="skip LLM-judged checks")
     p_eval.add_argument(
-        "--set", default="", help="named test set, e.g. full (evidence_checker only)"
+        "--set",
+        default="",
+        help="full = required sizes (all features); hard = evidence_checker only",
     )
     p_eval.add_argument("--limit", type=int, help="only the first N cases")
     p_eval.add_argument(
         "--write-scores", action="store_true", help="update ai/SCORES.md (live only)"
     )
 
+    sub.add_parser("judge-sample", help="pick 5 judge verdicts to check by hand")
+
     args = parser.parse_args(argv)
     settings = AISettings.from_env()
     if args.command == "run" and args.fake:
         # `run --fake` replays saved replies by record id, so it only works on test-set inputs.
         print(f"(offline: replying from {SAVED_REPLIES})", file=sys.stderr)
-    return {"status": cmd_status, "run": cmd_run, "eval": cmd_eval}[args.command](args, settings)
+    commands = {
+        "status": cmd_status,
+        "run": cmd_run,
+        "eval": cmd_eval,
+        "judge-sample": cmd_judge_sample,
+    }
+    return commands[args.command](args, settings)

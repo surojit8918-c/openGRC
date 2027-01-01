@@ -1,0 +1,117 @@
+{
+  "risks": [
+    {
+      "key": "R1",
+      "title": "Payment file altered after approval",
+      "description": "The payment file is changed after review and before release.",
+      "impact": 5,
+      "likelihood": 2,
+      "reason": "Impact 5 and likelihood 2 reflect how often this happens in the process."
+    },
+    {
+      "key": "R2",
+      "title": "Payment released without authorisation",
+      "description": "A payment run is released without the finance director.",
+      "impact": 5,
+      "likelihood": 2,
+      "reason": "Impact 5 and likelihood 2 reflect how often this happens in the process."
+    },
+    {
+      "key": "R3",
+      "title": "Payment to the wrong bank account",
+      "description": "Money is sent to an account that does not match the vendor record.",
+      "impact": 4,
+      "likelihood": 3,
+      "reason": "Impact 4 and likelihood 3 reflect how often this happens in the process."
+    },
+    {
+      "key": "R4",
+      "title": "Invoices paid before due date or approval",
+      "description": "Payments are selected that are not yet approved or due.",
+      "impact": 3,
+      "likelihood": 4,
+      "reason": "Impact 3 and likelihood 4 reflect how often this happens in the process."
+    },
+    {
+      "key": "R5",
+      "title": "Payment run not reconciled to the bank",
+      "description": "Differences between the run and the bank are not found.",
+      "impact": 3,
+      "likelihood": 3,
+      "reason": "Impact 3 and likelihood 3 reflect how often this happens in the process."
+    }
+  ],
+  "controls": [
+    {
+      "key": "C1",
+      "title": "Payment file review",
+      "description": "The payables manager compares the payment file to the approved invoice list.",
+      "frequency": "Weekly",
+      "nature": "Detective",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C2",
+      "title": "Two-step bank release",
+      "description": "The finance director releases payments with two-step authorisation in the bank portal.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Manual",
+      "key_control": true
+    },
+    {
+      "key": "C3",
+      "title": "Bank detail match",
+      "description": "The system checks the payee bank account against the vendor list before the file is created.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": false
+    },
+    {
+      "key": "C4",
+      "title": "Payment date rule",
+      "description": "The system only selects invoices that are approved and due.",
+      "frequency": "Weekly",
+      "nature": "Preventive",
+      "method": "Automated",
+      "key_control": true
+    },
+    {
+      "key": "C5",
+      "title": "Bank reconciliation",
+      "description": "The controller reconciles bank statements to the payment run each month.",
+      "frequency": "Monthly",
+      "nature": "Detective",
+      "method": "Manual",
+      "key_control": true
+    }
+  ],
+  "mitigations": [
+    {
+      "risk_key": "R1",
+      "control_key": "C1"
+    },
+    {
+      "risk_key": "R1",
+      "control_key": "C2"
+    },
+    {
+      "risk_key": "R2",
+      "control_key": "C2"
+    },
+    {
+      "risk_key": "R3",
+      "control_key": "C3"
+    },
+    {
+      "risk_key": "R4",
+      "control_key": "C4"
+    },
+    {
+      "risk_key": "R5",
+      "control_key": "C5"
+    }
+  ]
+}

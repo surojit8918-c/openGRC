@@ -110,6 +110,7 @@ def test_phrase_matching_tolerates_spelling_word_forms_and_order():
     assert phrase_matches("without approval", "Invoice paid without manager approval")
     assert phrase_matches("altered", "Alteration of the payment file after review")
     assert phrase_matches("wrong bank", "Money sent to the wrong bank account")
+    assert phrase_matches("call back", "A callback to the vendor is recorded")
     assert any_phrase_matches(["fake vendor", "fictitious vendor"], "A fictitious vendor is added")
     assert not phrase_matches("wrong bank", "Bank reconciliation is late")
     assert not phrase_matches("duplicate payment", "Vendor list is out of date")
@@ -127,7 +128,7 @@ def test_risk_scorer_falls_back_to_the_judge_and_shows_the_drafts(monkeypatch):
                   for i, t in enumerate(["Ghost vendor set up", "Bank account swapped by a fraudster",
                                          "Same vendor stored twice", "Old vendors still payable",
                                          "Vendor activated unapproved"], 1)],
-        "controls": [{"key": f"C{i}", "title": f"Control {i} thing{i}", "description": "d", "frequency": "Weekly",
+        "controls": [{"key": f"C{i}", "title": ["Apricot", "Bridge", "Candle", "Dolphin", "Engine"][i - 1] + " safeguard", "description": "d", "frequency": "Weekly",
                       "nature": "Preventive", "method": "Manual", "key_control": True} for i in range(1, 6)],
         "mitigations": [{"risk_key": f"R{i}", "control_key": f"C{i}"} for i in range(1, 6)],
     }  # fmt: skip
@@ -149,3 +150,24 @@ def test_risk_scorer_falls_back_to_the_judge_and_shows_the_drafts(monkeypatch):
     assert any("drafted risks were: Ghost vendor set up" in f for f in result.failures)
     recall = next(c for c in result.checks if c.name == "key_risk_recall")
     assert recall.note.startswith("1 matched by judge")
+
+
+def test_eval_reports_runtime_and_rate_limit_waiting():
+    from ai.evals.runner import format_duration, format_run
+
+    assert [format_duration(s) for s in (3.24, 605, 3725)] == ["3.2s", "10m 05s", "1h 02m 05s"]
+    lines: list[str] = []
+    run = run_eval("action_checker", AISettings(), fake=True, log=lines.append)
+    assert run.duration_s > 0 and run.waited_s == 0
+    assert any("[+" in line for line in lines)
+    assert "time: " in format_run(run, 200_000)
+
+
+def test_limiter_adds_up_the_time_it_waited():
+    now = [0.0]
+    limiter = RateLimiter(
+        30, 100, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s)
+    )
+    limiter.acquire(100)
+    limiter.acquire(100)
+    assert limiter.waited_s == pytest.approx(60)

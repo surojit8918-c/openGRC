@@ -1,0 +1,10 @@
+{
+  "title": "Contract signature failed",
+  "condition": "2 of 10 samples had an exception: CON-5 signed by a buyer; CON-8 signed after first order.",
+  "criteria": "A director signs every vendor contract before the first order.",
+  "cause": "To be confirmed with Lena Ortiz",
+  "effect": "The company may be bound by terms no director accepted.",
+  "recommendation": "Have a director confirm the contracts found and check signature before ordering.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

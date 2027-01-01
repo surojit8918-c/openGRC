@@ -1,0 +1,10 @@
+{
+  "title": "Expense receipt check failed",
+  "condition": "1 of 25 samples had an exception: EXP-204 receipt missing.",
+  "criteria": "Finance checks that each expense claim has a receipt before payment.",
+  "cause": "To be confirmed with Grace Kim",
+  "effect": "A small number of claims may be paid without proof.",
+  "recommendation": "Obtain the missing receipt and reject claims without one.",
+  "severity": "Low",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

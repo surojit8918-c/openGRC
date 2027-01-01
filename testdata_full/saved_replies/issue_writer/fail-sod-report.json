@@ -1,0 +1,10 @@
+{
+  "title": "Segregation of duties report not reviewed on time",
+  "condition": "1 of 2 monthly reports sampled was not reviewed by the finance controller: the April report (SOD-2026-04) has no review sign-off.",
+  "criteria": "The finance controller must review and sign the segregation of duties report within 10 days of month end.",
+  "cause": "To be confirmed with Marcus Lee",
+  "effect": "Cases where one person enters and approves invoices may go undetected for a month or more.",
+  "recommendation": "Review the April report now and set a calendar reminder so each monthly report is signed within 10 days.",
+  "severity": "Low",
+  "severity_reason": "1 of 2 samples failed a detective control, and the preventive controls are in place."
+}

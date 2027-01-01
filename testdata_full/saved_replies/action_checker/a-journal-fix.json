@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "close.txt",
+      "quote": "The close checklist now blocks period close while any journal above 5,000 USD has no reviewer. JE-51 and JE-77 have been reviewed."
+    }
+  ],
+  "still_missing": []
+}

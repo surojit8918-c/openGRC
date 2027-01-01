@@ -1,0 +1,11 @@
+{
+  "verdict": "Fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "system.txt",
+      "quote": "A vendor cannot be activated without controller approval in the system, live since 2026-08-10. All six vendors found were verified as genuine, so no payment had to be stopped."
+    }
+  ],
+  "still_missing": []
+}

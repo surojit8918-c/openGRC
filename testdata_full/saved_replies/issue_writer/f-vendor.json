@@ -1,0 +1,10 @@
+{
+  "title": "Vendor onboarding approval failed",
+  "condition": "6 of 10 samples had an exception: VEN-61 activated without approval; VEN-64 activated without approval; VEN-70 activated without approval; VEN-72 activated without approval; VEN-75 activated without approval; VEN-80 activated without approval.",
+  "criteria": "The finance controller approves each new vendor before activation.",
+  "cause": "To be confirmed with Lena Ortiz",
+  "effect": "Payments could be made to vendors that do not exist.",
+  "recommendation": "Verify every vendor found, stop payments to any that fail and enforce approval before activation.",
+  "severity": "Critical",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

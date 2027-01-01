@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "accounts.txt",
+      "quote": "EMP-14 and EMP-31 were disabled on 2026-08-02. The process for sending leavers to IT is unchanged."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

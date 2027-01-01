@@ -1,0 +1,13 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "reminder.txt",
+      "quote": "Email to buyers: please remember to get approval before sending orders."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

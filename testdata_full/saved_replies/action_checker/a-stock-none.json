@@ -1,0 +1,13 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "menu.txt",
+      "quote": "Canteen menu for the second week of August."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

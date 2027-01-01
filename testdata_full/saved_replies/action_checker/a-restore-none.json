@@ -1,0 +1,13 @@
+{
+  "verdict": "Does not fix it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "note.txt",
+      "quote": "The backup software vendor says restores normally work."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

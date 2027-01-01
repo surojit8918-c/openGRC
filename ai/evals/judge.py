@@ -7,6 +7,7 @@ call (feature names start with 'judge_').
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from pydantic import BaseModel, Field
@@ -48,7 +49,10 @@ class Readability(BaseModel):
 
 
 class Judge:
-    def __init__(self, client: AIClient, prompts: PromptStore | None = None):
+    def __init__(
+        self, client: AIClient, prompts: PromptStore | None = None, record_to: Path | None = None
+    ):
+        self.record_to = record_to  # verdicts are kept here for the weekly hand check
         self.client = client
         self.prompts = prompts or PromptStore()
 
@@ -69,9 +73,20 @@ class Judge:
             feature=feature, system=prompt.system, user=prompt.user, schema=schema,
             prompt_name=prompt.name, prompt_version=prompt.version,
             model=self.client.settings.judge_model, record_type="eval_case", record_id=case_id,
-            user_id="judge", max_output_tokens=900, validator=validator,
+            user_id="judge", max_output_tokens=2000, validator=validator,
         )  # fmt: skip
-        return self.client.generate(request).value
+        value = self.client.generate(request).value
+        if self.record_to:
+            self.record_to.parent.mkdir(parents=True, exist_ok=True)
+            row = {
+                "feature": feature,
+                "case_id": case_id,
+                "asked": prompt.user,
+                "verdict": value.model_dump(),
+            }
+            with self.record_to.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row) + "\n")
+        return value
 
     def rate_attributes(self, case_id: str, control_title: str, control_description: str,
                         attributes: list[str]) -> list[AttributeRating]:  # fmt: skip
@@ -107,6 +122,26 @@ class Judge:
             validator=same_length,
             risks_block=numbered(risks),
             key_block=numbered(key_risks),
+        ).covered
+
+    def has_must_haves(self, case_id: str, control: str, attributes: list[str],
+                       required: list[str]) -> list[bool]:  # fmt: skip
+        from ai.common.errors import ReplyRejected
+
+        def same_length(reply: KeyRiskCoverage) -> None:
+            if len(reply.covered) != len(required):
+                raise ReplyRejected(f"return exactly {len(required)} true/false values")
+
+        return self._ask(
+            "judge_must_have",
+            "judge_must_have",
+            "must_have.md",
+            case_id,
+            KeyRiskCoverage,
+            validator=same_length,
+            control=control,
+            attributes_block=numbered(attributes),
+            required_block=numbered(required),
         ).covered
 
     def rate_readability(self, case_id: str, summary: str) -> Readability:

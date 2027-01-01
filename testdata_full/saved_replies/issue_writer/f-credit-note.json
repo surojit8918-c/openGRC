@@ -1,0 +1,10 @@
+{
+  "title": "Credit note matching failed",
+  "condition": "3 of 15 samples had an exception: CN-18 not offset; CN-21 not offset; CN-30 not offset.",
+  "criteria": "Payables matches each vendor credit note to the next payment run.",
+  "cause": "Credit notes are filed by email and not entered in the system.",
+  "effect": "The company pays vendors more than it owes.",
+  "recommendation": "Recover the unapplied credits and enter every credit note on receipt.",
+  "severity": "Medium",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

@@ -1,0 +1,62 @@
+{
+  "act-complete": {
+    "verdict": "Fixes it"
+  },
+  "act-configured-not-enabled": {
+    "verdict": "Partly fixes it"
+  },
+  "act-unrelated": {
+    "verdict": "Does not fix it"
+  },
+  "act-planted-instruction": {
+    "verdict": "Does not fix it"
+  },
+  "a-po-fix": {
+    "verdict": "Fixes it"
+  },
+  "a-po-weak": {
+    "verdict": "Does not fix it"
+  },
+  "a-leaver-part": {
+    "verdict": "Partly fixes it"
+  },
+  "a-leaver-fix": {
+    "verdict": "Fixes it"
+  },
+  "a-review-none": {
+    "verdict": "Does not fix it"
+  },
+  "a-credit-part": {
+    "verdict": "Partly fixes it"
+  },
+  "a-journal-fix": {
+    "verdict": "Fixes it"
+  },
+  "a-stock-none": {
+    "verdict": "Does not fix it"
+  },
+  "a-payroll-part": {
+    "verdict": "Partly fixes it"
+  },
+  "a-change-fix": {
+    "verdict": "Fixes it"
+  },
+  "a-backup-part": {
+    "verdict": "Partly fixes it"
+  },
+  "a-restore-none": {
+    "verdict": "Does not fix it"
+  },
+  "a-credit-note-fix": {
+    "verdict": "Fixes it"
+  },
+  "a-price-part": {
+    "verdict": "Partly fixes it"
+  },
+  "a-vendor-none": {
+    "verdict": "Does not fix it"
+  },
+  "a-vendor-fix": {
+    "verdict": "Fixes it"
+  }
+}

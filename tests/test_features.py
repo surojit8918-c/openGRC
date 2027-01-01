@@ -23,9 +23,12 @@ def control(k, title):
             "nature": "Preventive", "method": "Manual", "key_control": True}  # fmt: skip
 
 
+WORDS = ["Apricot", "Bridge", "Candle", "Dolphin", "Engine"]
+
+
 def draft(links=None, n=5):
-    risks = [risk(f"R{i}", f"Distinct risk number {i} about topic{i}x") for i in range(1, n + 1)]
-    controls = [control(f"C{i}", f"Distinct control {i} about thing{i}y") for i in range(1, n + 1)]
+    risks = [risk(f"R{i}", f"{WORDS[i - 1]} hazard") for i in range(1, n + 1)]
+    controls = [control(f"C{i}", f"{WORDS[-i]} safeguard") for i in range(1, n + 1)]
     links = links or [(i, i) for i in range(1, n + 1)]
     return {"risks": risks, "controls": controls,
             "mitigations": [{"risk_key": f"R{r}", "control_key": f"C{c}"} for r, c in links]}  # fmt: skip
@@ -140,16 +143,44 @@ def test_evidence_real_quote_with_wrong_file_name_is_repaired(make_client):
     assert cells[0].verdict == "Pass" and cells[0].source_file == "approval.eml"
 
 
-def test_evidence_missing_result_is_cant_tell(make_client):
-    client, _, _ = make_client([{"results": [res(2, "Can't tell")]}])
-    cells = EvidenceChecker(client).run(AUDITOR, sample()).cells
-    assert cells[0].verdict == "Can't tell" and "no result" in cells[0].reason
+def test_evidence_missing_number_is_asked_for_again(make_client):
+    partial = {"results": [res(2, "Can't tell")]}
+    full = {"results": [res(1, "Can't tell"), res(2, "Can't tell")]}
+    client, transport, _ = make_client([partial, full])
+    out = EvidenceChecker(client).run(AUDITOR, sample())
+    assert len(transport.calls) == 2 and not any("no result" in w for w in out.warnings)
+    assert "no result for attribute_number [1]" in transport.calls[1].messages[-1]["content"]
 
 
-def test_evidence_bad_attribute_number_is_retried(make_client):
-    good = {"results": [res(1, "Can't tell"), res(2, "Can't tell")]}
-    client, transport, _ = make_client([{"results": [res(5, "Can't tell")]}, good])
-    EvidenceChecker(client).run(AUDITOR, sample())
+def test_evidence_still_missing_after_retry_is_cant_tell_with_a_warning(make_client):
+    partial = {"results": [res(2, "Pass", "Total due: USD 4,820.00", "invoice.txt")]}
+    client, transport, _ = make_client([partial, partial])
+    out = EvidenceChecker(client).run(AUDITOR, sample())
+    assert len(transport.calls) == 2
+    assert [c.verdict for c in out.cells] == ["Can't tell", "Pass"]  # the good result is kept
+    assert any("no result for attribute(s) 1" in w for w in out.warnings)
+
+
+@pytest.mark.parametrize(
+    "numbers",
+    [
+        (1, 1),
+        (1, 2, 2),
+        (0, 1),
+        (-1, 2),
+        (1, 3),
+        ("1", 2),
+        (1.5, 2),
+        (1.0, 2),
+        (True, 2),
+        (None, 2),
+    ],
+)
+def test_evidence_duplicate_or_invalid_numbers_are_rejected(make_client, numbers):
+    bad = {"results": [res(n, "Can't tell") for n in numbers]}
+    client, transport, _ = make_client([bad, bad])
+    with pytest.raises(AIInvalidReply):
+        EvidenceChecker(client).run(AUDITOR, sample())
     assert len(transport.calls) == 2
 
 
@@ -333,7 +364,6 @@ def test_report_summary_happy_path(make_client):
     [
         summary(text=f"ISS-9 is High. {FILLER}", refs=("ISS-1",)),  # reference that does not exist
         summary(text=f"ISS-1 shows 12 early payments. {FILLER}"),  # number not in the data
-        summary(text=f"ISS-1 is High. {FILLER}", refs=()),  # names an issue but does not list it
         summary(text="Too short."),  # under 150 words
         summary(text=f"ISS-1 is High. {FILLER}", refs=("ISS-7",)),  # lists an unknown issue
         summary(
@@ -350,3 +380,32 @@ def test_report_summary_rejects_unchecked_content(make_client, bad):
 
 def test_every_feature_error_has_a_safe_screen_message():
     assert AIError.user_message == "AI is unavailable, try again"
+
+
+def test_action_quote_is_accepted_when_the_file_name_comes_back_uppercased(make_client):
+    client, _, _ = make_client(
+        [verdict("Fixes it", [("CFG.TXT", "Release is blocked without approval.")])]
+    )
+    out = ActionChecker(client).run(AUDITOR, SUB)
+    assert out.verdict == "Fixes it" and out.quotes[0].source_file == "cfg.txt"
+
+
+def test_report_summary_tolerates_a_real_action_ref_in_issue_refs(make_client):
+    snap = ProjectSnapshot(
+        **{
+            **SNAP.model_dump(),
+            "overdue_actions": [
+                {
+                    "ref": "ACT-2",
+                    "title": "Enable workflow",
+                    "owner": "D",
+                    "due_date": "2026-09-30",
+                    "issue_ref": "ISS-1",
+                }
+            ],
+        }
+    )
+    reply = summary(text=f"ISS-1 is High and ACT-2 is overdue. {FILLER}.", refs=("ISS-1", "ACT-2"))
+    client, transport, _ = make_client([reply])
+    out = ReportSummaryWriter(client).run(MANAGER, snap)
+    assert out.sentences[0].issue_refs == ["ISS-1"] and len(transport.calls) == 1

@@ -25,6 +25,10 @@ class AIRateLimited(AIError):
         self.retry_after = retry_after
 
 
+class AIQuotaExhausted(AIRateLimited):
+    """The wait asked for is so long that only a daily limit explains it."""
+
+
 class AITimeout(AIError):
     pass
 
@@ -35,6 +39,10 @@ class AIUnavailable(AIError):
 
 class AIInputTooLarge(AIError):
     user_message = "The input is too large for AI to check"
+
+
+class AIRejectedJSON(AIError):
+    """Groq refused the model's own output because it did not fit the strict schema."""
 
 
 class AIInvalidReply(AIError):

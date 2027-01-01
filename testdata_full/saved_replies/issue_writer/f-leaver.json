@@ -1,0 +1,10 @@
+{
+  "title": "Leaver access removal failed",
+  "condition": "3 of 20 samples had an exception: EMP-14 still active after leaving; EMP-22 disabled late; EMP-31 still active after leaving.",
+  "criteria": "IT disables a leaver's account within 1 day of the leaving date.",
+  "cause": "The leaver list is sent to IT only at month end.",
+  "effect": "Former staff can still reach payment data.",
+  "recommendation": "Disable the open accounts now and send each leaver to IT on the leaving date.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

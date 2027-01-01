@@ -1,0 +1,13 @@
+{
+  "verdict": "Partly fixes it",
+  "reason": "Based on the submitted file.",
+  "quotes": [
+    {
+      "source_file": "credit.txt",
+      "quote": "SI-610 and SI-655 were corrected and reissued. The hold on unreviewed exceptions is not set up."
+    }
+  ],
+  "still_missing": [
+    "Evidence that the fix works"
+  ]
+}

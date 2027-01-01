@@ -1,0 +1,10 @@
+{
+  "title": "Payroll change approval failed",
+  "condition": "3 of 12 samples had an exception: PAY-7 no approval; PAY-11 no approval; PAY-12 no approval.",
+  "criteria": "The HR manager approves every salary change before payroll enters it.",
+  "cause": "To be confirmed with Priya Raman",
+  "effect": "Staff may be paid amounts that were never authorised.",
+  "recommendation": "Verify the changes found and reject entry without a recorded approval.",
+  "severity": "High",
+  "severity_reason": "Reflects the control and the exceptions found."
+}

@@ -1,0 +1,13 @@
+{
+  "attributes": [
+    "Procurement recorded a call-back to the vendor on a known number before the bank change",
+    "The bank change was approved by a second person",
+    "The new bank account matches the account on the signed change form"
+  ],
+  "evidence_to_request": [
+    "Bank change form",
+    "Call-back record",
+    "Vendor list change log"
+  ],
+  "population_description": "All vendor bank detail changes made January to June 2026."
+}

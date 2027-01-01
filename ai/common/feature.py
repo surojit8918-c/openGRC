@@ -43,6 +43,7 @@ class Feature:
         record_type: str,
         record_id: str,
         validator: Callable | None = None,
+        retry_once_if: Callable | None = None,
     ) -> AIResult:
         prompt = self.prompts.get(self.prompt_name).render(untrusted_notice=PREAMBLE, **variables)
         request = AIRequest(
@@ -58,6 +59,7 @@ class Feature:
             user_id=actor.user_id,
             max_output_tokens=self.max_output_tokens,
             validator=validator,
+            retry_once_if=retry_once_if,
         )
         return self.client.generate(request)
 
